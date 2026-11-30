@@ -1,0 +1,27 @@
+# Fern generates the API client in src/generated. Regenerate with:
+#   pnpm generate
+# --local runs Fern's open-source generator in Docker: no Fern account, nothing
+# uploaded. Fern's hosted sdk-config.yml needs generator 4.x, which Fern runs
+# only on its servers, so this stays on generators.yml with the newest
+# generator published to Docker Hub.
+#
+# openapi.json is a copy of Segmentflow's customer API spec. Refresh it with
+#   pnpm update-spec <path to the segmentflow-ai checkout>
+api:
+  specs:
+    - openapi: ./openapi.json
+      overrides: ./openapi-overrides.yml
+      overlays: ./openapi-overlay.yml
+      settings:
+        only-include-referenced-schemas: true
+default-group: typescript
+groups:
+  typescript:
+    generators:
+      - name: fernapi/fern-typescript-sdk
+        version: 3.109.3
+        output:
+          location: local-file-system
+          path: ../src/generated
+        config:
+          namespaceExport: Segmentflow

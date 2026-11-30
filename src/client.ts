@@ -1,0 +1,70 @@
+import { EmailsClient } from "./emails-client";
+import { SegmentflowClient as GeneratedClient } from "./generated/Client";
+import { SegmentflowError } from "./generated/errors/index";
+import { SDK_VERSION } from "./version";
+
+const API_KEY_ENV = "SEGMENTFLOW_API_KEY";
+
+export type SegmentflowClientOptions = Omit<
+  GeneratedClient.Options,
+  "apiKey"
+> & {
+  /** Defaults to the `SEGMENTFLOW_API_KEY` environment variable. */
+  apiKey?: string;
+  /**
+   * An API Key can send email as your Organization, so the client refuses to
+   * run in a browser. Set this only if you understand that risk.
+   */
+  dangerouslyAllowBrowser?: boolean;
+};
+
+function readApiKeyFromEnv(): string | undefined {
+  return globalThis.process?.env?.[API_KEY_ENV] || undefined;
+}
+
+function isBrowser(): boolean {
+  return (
+    typeof window !== "undefined" && typeof window.document !== "undefined"
+  );
+}
+
+/**
+ * Segmentflow API client for your server.
+ *
+ * ```ts
+ * const segmentflow = new SegmentflowClient(); // reads SEGMENTFLOW_API_KEY
+ * await segmentflow.emails.send({ templateKey: "receipt", to: { email }, data: { orderId } });
+ * ```
+ */
+export class SegmentflowClient extends GeneratedClient {
+  private emailsClient: EmailsClient | undefined;
+
+  public constructor(options: SegmentflowClientOptions = {}) {
+    const {
+      apiKey = readApiKeyFromEnv(),
+      dangerouslyAllowBrowser,
+      ...rest
+    } = options;
+    if (!apiKey) {
+      throw new SegmentflowError({
+        message: `Missing Segmentflow API key. Pass { apiKey } or set ${API_KEY_ENV}.`,
+      });
+    }
+    if (isBrowser() && !dangerouslyAllowBrowser) {
+      throw new SegmentflowError({
+        message:
+          "SegmentflowClient runs on your server only: an API Key in browser code lets anyone send email as your Organization. Call Segmentflow from a server route instead.",
+      });
+    }
+    super({
+      ...rest,
+      apiKey,
+      headers: { "X-Segmentflow-Sdk": `node/${SDK_VERSION}`, ...rest.headers },
+    });
+  }
+
+  public override get emails(): EmailsClient {
+    this.emailsClient ??= new EmailsClient(this._options);
+    return this.emailsClient;
+  }
+}
