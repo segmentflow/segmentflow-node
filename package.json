@@ -8,7 +8,7 @@
     "transactional email",
     "sdk"
   ],
-  "homepage": "https://docs.segmentflow.ai",
+  "homepage": "https://segmentflow.ai/docs/sdks",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/segmentflow/segmentflow-node.git"

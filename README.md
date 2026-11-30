@@ -153,4 +153,5 @@ new SegmentflowClient({
 });
 ```
 
-Full API reference: <https://docs.segmentflow.ai>.
+Guides: <https://segmentflow.ai/docs/sdks>. API reference:
+<https://segmentflow.ai/docs/api-reference/overview>.
