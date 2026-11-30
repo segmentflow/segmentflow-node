@@ -1,4 +1,3 @@
-// Plain JavaScript so Node 20, which can't load a TypeScript config, builds too.
 import { defineConfig } from "tsdown";
 
 export default defineConfig({

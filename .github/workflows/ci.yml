@@ -25,4 +25,37 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm test
+      # tsdown needs Node 22.18+; the built package itself supports Node 20.
       - run: pnpm build
+        if: matrix.node != 20
+
+  # The package promises Node 20+, which tsdown can't build on: build on 24,
+  # then load and use dist on Node 20.
+  node-20-runtime:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Use the built package on Node 20
+        run: |
+          node --version
+          node -e "const { SegmentflowClient } = require('./dist/index.cjs'); new SegmentflowClient({ apiKey: 'test' }); console.log('cjs ok')"
+          node --input-type=module -e "
+            import { SegmentflowClient } from './dist/index.mjs';
+            const client = new SegmentflowClient({
+              apiKey: 'test',
+              fetch: async (url, init) => new Response(JSON.stringify({ id: 'e1', status: 'Queued', key: new Headers(init.headers).get('idempotency-key') }), { status: 202, headers: { 'content-type': 'application/json' } }),
+            });
+            const sent = await client.emails.send({ templateId: 't', to: { email: 'a@example.com' } });
+            if (sent.status !== 'Queued' || !sent.key) throw new Error('send failed on Node 20');
+            console.log('esm ok', sent.key);
+          "

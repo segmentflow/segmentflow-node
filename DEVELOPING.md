@@ -3,6 +3,9 @@
 npm gets only `dist`, `LICENSE` and `README.md`; everything else here stays in
 the repository.
 
+Development needs Node.js 22.18 or later (for tsdown); the published package
+supports Node.js 20 and later.
+
 ```bash
 pnpm install
 pnpm check   # TypeScript
