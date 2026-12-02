@@ -361,3 +361,70 @@ await client.emails.get({
 </dl>
 </details>
 
+## Forms
+<details><summary><code>client.forms.<a href="/src/api/resources/forms/client/Client.ts">submit</a>({ ...params }) -> Segmentflow.SubmitFormsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sign a visitor up to a published Form from your server, as if they had filled in the Form on your site: Segmentflow creates or updates their Profile, records consent, adds them to the Form's Segment and starts its Journeys, such as the lead magnet delivery email.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.forms.submit({
+    websiteFormId: "websiteFormId",
+    email: "email"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.SubmitFormsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `FormsClient.IdempotentRequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+

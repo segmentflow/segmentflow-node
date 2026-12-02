@@ -41,6 +41,7 @@ export const SegmentflowErrorCode = {
     DashboardEditorRequired: "DASHBOARD_EDITOR_REQUIRED",
     TemplateNotFound: "TEMPLATE_NOT_FOUND",
     TemplateNameExists: "TEMPLATE_NAME_EXISTS",
+    TemplateKeyExists: "TEMPLATE_KEY_EXISTS",
     TemplateGroupNotFound: "TEMPLATE_GROUP_NOT_FOUND",
     TemplateGroupInUse: "TEMPLATE_GROUP_IN_USE",
     ProfileNotFound: "PROFILE_NOT_FOUND",

@@ -17,9 +17,10 @@ pnpm build   # tsdown, then publint and attw on the package
 
 - `src/generated/` is the API client that Fern generates from
   `fern/openapi.json`. Never edit it by hand.
-- `src/client.ts`, `src/emails-client.ts`, `src/jsx-email.ts` and
-  `src/index.ts` are the hand-written wrapper customers use: the API key from
-  `SEGMENTFLOW_API_KEY`, the browser guard, automatic idempotency keys and
+- `src/client.ts`, `src/emails-client.ts`, `src/forms-client.ts`,
+  `src/jsx-email.ts` and `src/index.ts` are the hand-written wrapper customers
+  use: the API key from `SEGMENTFLOW_API_KEY`, the browser guard, automatic
+  idempotency keys on `emails.send` and `forms.submit`, and
   `emails.sendJsxEmail`.
 
 ## Update the API client
@@ -36,7 +37,9 @@ generator in Docker (Docker must be running; no Fern account is needed).
 `pnpm generate` regenerates without copying a new spec.
 
 `fern/openapi-overrides.yml` decides which operations the SDK has and their
-names; operations without an entry are left out. `fern/openapi-overlay.yml`
+names. Fern generates every operation without `x-fern-ignore: true`, so each
+new operation in the spec needs an entry: a group and method name, or
+`x-fern-ignore: true`. `fern/openapi-overlay.yml`
 turns the `Idempotency-Key` header into a request option.
 
 Stay on `fern/generators.yml`: Fern's `sdk-config.yml` needs generator 4.x,
