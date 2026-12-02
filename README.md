@@ -12,8 +12,9 @@ email as your Organization, so it must never reach a browser.
 
 ## Set up
 
-1. In the Segmentflow dashboard, verify a Sending Domain and add a sender
-   (Integrations → Email).
+1. In the Segmentflow dashboard, verify a Sending Domain and add a Sender
+   Profile (Data & Integrations → Integrations → Sending domain). Every send
+   names its sender with `from`, the Sender Profile's From Email.
 2. Create an API Key (Settings → API Keys → Create API Key) with purpose
    **Unified API** and store it as `SEGMENTFLOW_API_KEY`. Only Organization
    owners and admins can create keys. Give it the scopes for what you call:
@@ -38,12 +39,18 @@ first name fill in from the recipient's Profile; values for this one send go in
 const sent = await segmentflow.emails.send(
   {
     templateId: "018f7a35-2c2f-7e13-9b10-35f6d96d7a70",
+    from: "Acme <orders@acme.com>",
     to: { email: "ada@example.com" },
     data: { orderNumber: "1042", total: "49.00" },
   },
   { idempotencyKey: "order-1042-receipt" },
 );
 ```
+
+`from` must exactly match the From Email of a Sender Profile on a verified
+Sending Domain; pass `senderProfileId` instead if you prefer. Segmentflow
+doesn't fall back to a sender saved on the Template, so a send with neither
+fails with a `400`.
 
 ## Send a jsx-email component
 
@@ -144,7 +151,7 @@ recipient, `data` and `idempotencyKey`.
 
 ```ts
 await segmentflow.emails.batchSend({
-  defaults: { templateKey: "weekly-digest" },
+  defaults: { templateKey: "weekly-digest", from: "Acme <news@acme.com>" },
   items: users.map((user) => ({
     idempotencyKey: `digest-2026-48-${user.id}`,
     to: { email: user.email },
@@ -162,7 +169,11 @@ Failed requests throw a typed error, such as `Segmentflow.BadRequestError` or
 import { Segmentflow } from "@segmentflow/node";
 
 try {
-  await segmentflow.emails.send({ templateKey: "welcome", to: { email } });
+  await segmentflow.emails.send({
+    templateKey: "welcome",
+    from: "Acme <hello@acme.com>",
+    to: { email },
+  });
 } catch (error) {
   if (error instanceof Segmentflow.TooManyRequestsError) {
     // The daily sending limit or warming capacity is used up; try later.

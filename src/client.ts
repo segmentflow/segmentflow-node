@@ -34,7 +34,12 @@ function isBrowser(): boolean {
  *
  * ```ts
  * const segmentflow = new SegmentflowClient(); // reads SEGMENTFLOW_API_KEY
- * await segmentflow.emails.send({ templateKey: "receipt", to: { email }, data: { orderId } });
+ * await segmentflow.emails.send({
+ *   templateKey: "receipt",
+ *   from: "Acme <orders@acme.com>",
+ *   to: { email },
+ *   data: { orderId },
+ * });
  * ```
  */
 export class SegmentflowClient extends GeneratedClient {
