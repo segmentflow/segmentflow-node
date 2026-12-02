@@ -172,6 +172,100 @@ describe("emails.send", () => {
   });
 });
 
+describe("forms.submit", () => {
+  const WEBSITE_FORM_ID = "018f7a35-2222-7222-8222-222222222222";
+  const accepted = { status: "accepted", message: "Check your inbox." };
+
+  it("posts the sign-up to the Form with the API key and an idempotency key", async () => {
+    const fetchMock = createFetchMock(jsonResponse(202, accepted));
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const result = await client.forms.submit({
+      websiteFormId: WEBSITE_FORM_ID,
+      email: "ada@example.com",
+      fields: { company: "Acme Motors" },
+      consentGiven: true,
+      pageUrl: "https://www.example.com/guide",
+    });
+
+    expect(result).toEqual(accepted);
+    const request = requestAt(fetchMock, 0);
+    expect(request.method).toBe("POST");
+    expect(request.url).toBe(
+      `https://api.segmentflow.ai/api/v1/forms/${WEBSITE_FORM_ID}/submissions`,
+    );
+    expect(request.headers.get("x-api-key")).toBe("sf_test_key");
+    expect(request.headers.get("idempotency-key")).toMatch(UUID_PATTERN);
+    expect(request.body).toEqual({
+      email: "ada@example.com",
+      fields: { company: "Acme Motors" },
+      consentGiven: true,
+      pageUrl: "https://www.example.com/guide",
+    });
+  });
+
+  it("uses the idempotency key the caller passes", async () => {
+    const fetchMock = createFetchMock(jsonResponse(202, accepted));
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    await client.forms.submit(
+      { websiteFormId: WEBSITE_FORM_ID, email: "ada@example.com" },
+      { idempotencyKey: "signup-42" },
+    );
+
+    expect(requestAt(fetchMock, 0).headers.get("idempotency-key")).toBe(
+      "signup-42",
+    );
+  });
+
+  it("retries a failed sign-up with the same idempotency key, so the visitor signs up once", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(503, { error: "unavailable" }, { "retry-after": "0" }),
+      jsonResponse(202, accepted),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    await client.forms.submit({
+      websiteFormId: WEBSITE_FORM_ID,
+      email: "ada@example.com",
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(requestAt(fetchMock, 1).headers.get("idempotency-key")).toBe(
+      requestAt(fetchMock, 0).headers.get("idempotency-key"),
+    );
+  });
+
+  it("throws a typed error for a Form it can't find", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(404, {
+        errorCode: "NOT_FOUND",
+        message: "Form not found or not published.",
+      }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    await expect(
+      client.forms.submit({
+        websiteFormId: WEBSITE_FORM_ID,
+        email: "ada@example.com",
+      }),
+    ).rejects.toBeInstanceOf(Segmentflow.NotFoundError);
+  });
+});
+
 describe("emails.get and templates.getByKey", () => {
   it("reads an EmailSend by id", async () => {
     const fetchMock = createFetchMock(

@@ -1,4 +1,5 @@
 import { EmailsClient } from "./emails-client";
+import { FormsClient } from "./forms-client";
 import { SegmentflowClient as GeneratedClient } from "./generated/Client";
 import { SegmentflowError } from "./generated/errors/index";
 import { SDK_VERSION } from "./version";
@@ -38,6 +39,7 @@ function isBrowser(): boolean {
  */
 export class SegmentflowClient extends GeneratedClient {
   private emailsClient: EmailsClient | undefined;
+  private formsClient: FormsClient | undefined;
 
   public constructor(options: SegmentflowClientOptions = {}) {
     const {
@@ -66,5 +68,10 @@ export class SegmentflowClient extends GeneratedClient {
   public override get emails(): EmailsClient {
     this.emailsClient ??= new EmailsClient(this._options);
     return this.emailsClient;
+  }
+
+  public override get forms(): FormsClient {
+    this.formsClient ??= new FormsClient(this._options);
+    return this.formsClient;
   }
 }
