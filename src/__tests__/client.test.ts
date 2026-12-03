@@ -173,7 +173,7 @@ describe("emails.send", () => {
 });
 
 describe("forms.submit", () => {
-  const WEBSITE_FORM_ID = "018f7a35-2222-7222-8222-222222222222";
+  const FORM_ID = "018f7a35-2222-7222-8222-222222222222";
   const accepted = { status: "accepted", message: "Check your inbox." };
 
   it("posts the sign-up to the Form with the API key and an idempotency key", async () => {
@@ -184,7 +184,7 @@ describe("forms.submit", () => {
     });
 
     const result = await client.forms.submit({
-      websiteFormId: WEBSITE_FORM_ID,
+      formId: FORM_ID,
       email: "ada@example.com",
       fields: { company: "Acme Motors" },
       consentGiven: true,
@@ -195,7 +195,7 @@ describe("forms.submit", () => {
     const request = requestAt(fetchMock, 0);
     expect(request.method).toBe("POST");
     expect(request.url).toBe(
-      `https://api.segmentflow.ai/api/v1/forms/${WEBSITE_FORM_ID}/submissions`,
+      `https://api.segmentflow.ai/api/v1/forms/${FORM_ID}/submissions`,
     );
     expect(request.headers.get("x-api-key")).toBe("sf_test_key");
     expect(request.headers.get("idempotency-key")).toMatch(UUID_PATTERN);
@@ -215,7 +215,7 @@ describe("forms.submit", () => {
     });
 
     await client.forms.submit(
-      { websiteFormId: WEBSITE_FORM_ID, email: "ada@example.com" },
+      { formId: FORM_ID, email: "ada@example.com" },
       { idempotencyKey: "signup-42" },
     );
 
@@ -235,7 +235,7 @@ describe("forms.submit", () => {
     });
 
     await client.forms.submit({
-      websiteFormId: WEBSITE_FORM_ID,
+      formId: FORM_ID,
       email: "ada@example.com",
     });
 
@@ -259,7 +259,7 @@ describe("forms.submit", () => {
 
     await expect(
       client.forms.submit({
-        websiteFormId: WEBSITE_FORM_ID,
+        formId: FORM_ID,
         email: "ada@example.com",
       }),
     ).rejects.toBeInstanceOf(Segmentflow.NotFoundError);

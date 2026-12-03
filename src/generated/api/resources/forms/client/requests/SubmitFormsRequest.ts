@@ -3,13 +3,13 @@
 /**
  * @example
  *     {
- *         websiteFormId: "websiteFormId",
+ *         formId: "formId",
  *         email: "email"
  *     }
  */
 export interface SubmitFormsRequest {
-    /** The Form's ID on your Website: the `data-sf-form-id` value in the Form's embed code. */
-    websiteFormId: string;
+    /** The Form's ID: the ID in the form page's address in the Segmentflow dashboard, also shown on its Connect your form screen. A Form on several websites takes the sign-up through the website it was added to first. */
+    formId: string;
     /** The visitor's email address. */
     email: string;
     /** The Form's other fields, keyed by each field's name in the Form editor. Required fields must be present. File fields can't be sent here. */

@@ -44,6 +44,7 @@ export const SegmentflowErrorCode = {
     TemplateKeyExists: "TEMPLATE_KEY_EXISTS",
     TemplateGroupNotFound: "TEMPLATE_GROUP_NOT_FOUND",
     TemplateGroupInUse: "TEMPLATE_GROUP_IN_USE",
+    FormNotDeployed: "FORM_NOT_DEPLOYED",
     ProfileNotFound: "PROFILE_NOT_FOUND",
     ProfileSubscriptionGroupNotFound: "PROFILE_SUBSCRIPTION_GROUP_NOT_FOUND",
     ProfileTraitsWriteUnsupported: "PROFILE_TRAITS_WRITE_UNSUPPORTED",
@@ -70,5 +71,7 @@ export const SegmentflowErrorCode = {
     WarmingRequired: "WARMING_REQUIRED",
     WarmingCapacityExhausted: "WARMING_CAPACITY_EXHAUSTED",
     WarmingNotRequired: "WARMING_NOT_REQUIRED",
+    WebhookEndpointUrlInvalid: "WEBHOOK_ENDPOINT_URL_INVALID",
+    WebhookEndpointLimitReached: "WEBHOOK_ENDPOINT_LIMIT_REACHED",
 } as const;
 export type SegmentflowErrorCode = (typeof SegmentflowErrorCode)[keyof typeof SegmentflowErrorCode];
