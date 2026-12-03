@@ -390,7 +390,7 @@ Sign a visitor up to a published Form from your server, as if they had filled in
 
 ```typescript
 await client.forms.submit({
-    websiteFormId: "websiteFormId",
+    formId: "formId",
     email: "email"
 });
 

@@ -47,7 +47,7 @@ export class FormsClient {
      *
      * @example
      *     await client.forms.submit({
-     *         websiteFormId: "websiteFormId",
+     *         formId: "formId",
      *         email: "email"
      *     })
      */
@@ -62,7 +62,7 @@ export class FormsClient {
         request: Segmentflow.SubmitFormsRequest,
         requestOptions?: FormsClient.IdempotentRequestOptions,
     ): Promise<core.WithRawResponse<Segmentflow.SubmitFormsResponse>> {
-        const { websiteFormId, ..._body } = request;
+        const { formId, ..._body } = request;
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
@@ -75,7 +75,7 @@ export class FormsClient {
                 (await core.Supplier.get(this._options.baseUrl)) ??
                     (await core.Supplier.get(this._options.environment)) ??
                     environments.SegmentflowEnvironment.Production,
-                `api/v1/forms/${core.url.encodePathParam(websiteFormId, errors.SegmentflowError)}/submissions`,
+                `api/v1/forms/${core.url.encodePathParam(formId, errors.SegmentflowError)}/submissions`,
             ),
             method: "POST",
             headers: _headers,
@@ -145,7 +145,7 @@ export class FormsClient {
             _response.error,
             _response.rawResponse,
             "POST",
-            "/api/v1/forms/{websiteFormId}/submissions",
+            "/api/v1/forms/{formId}/submissions",
         );
     }
 }
