@@ -2,6 +2,7 @@
 
 import { EmailsClient } from "./api/resources/emails/client/Client.js";
 import { FormsClient } from "./api/resources/forms/client/Client.js";
+import { ProfilesClient } from "./api/resources/profiles/client/Client.js";
 import { TemplatesClient } from "./api/resources/templates/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "./BaseClient.js";
@@ -15,12 +16,17 @@ export declare namespace SegmentflowClient {
 
 export class SegmentflowClient {
     protected readonly _options: NormalizedClientOptionsWithAuth<SegmentflowClient.Options>;
+    protected _profiles: ProfilesClient | undefined;
     protected _templates: TemplatesClient | undefined;
     protected _emails: EmailsClient | undefined;
     protected _forms: FormsClient | undefined;
 
     constructor(options: SegmentflowClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
+    }
+
+    public get profiles(): ProfilesClient {
+        return (this._profiles ??= new ProfilesClient(this._options));
     }
 
     public get templates(): TemplatesClient {
