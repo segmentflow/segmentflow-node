@@ -21,9 +21,11 @@ checkout), whose `segmentflow-sdks` skill covers the full workflow.
   `fern/openapi-overlay.yml` are identical in both repositories; change them
   together, with the same operation names.
 - **The hand-written wrapper is `src/client.ts`, `src/emails-client.ts`,
-  `src/forms-client.ts`, `src/jsx-email.ts`, `src/index.ts`.** Keep: API key
-  from `SEGMENTFLOW_API_KEY`, the browser guard, an idempotency key on every
-  send and Form sign-up, `emails.sendJsxEmail`, and no runtime dependencies.
+  `src/forms-client.ts`, `src/jsx-email.ts`, `src/webhooks.ts`,
+  `src/index.ts`.** Keep: API key from `SEGMENTFLOW_API_KEY`, the browser
+  guard, an idempotency key on every send and Form sign-up,
+  `emails.sendJsxEmail`, `webhooks.verify` on Web Crypto only (it must run on
+  edge runtimes), and no runtime dependencies.
 - **Before committing:** `pnpm check && pnpm test && pnpm build` (the build
   runs publint and attw). Development needs Node 22.18+; the package supports
   Node 20+.

@@ -73,5 +73,8 @@ export const SegmentflowErrorCode = {
     WarmingNotRequired: "WARMING_NOT_REQUIRED",
     WebhookEndpointUrlInvalid: "WEBHOOK_ENDPOINT_URL_INVALID",
     WebhookEndpointLimitReached: "WEBHOOK_ENDPOINT_LIMIT_REACHED",
+    WebhookEndpointNotEnabled: "WEBHOOK_ENDPOINT_NOT_ENABLED",
+    WebhookTestEventNotResendable: "WEBHOOK_TEST_EVENT_NOT_RESENDABLE",
+    WebhookResendSinceTooOld: "WEBHOOK_RESEND_SINCE_TOO_OLD",
 } as const;
 export type SegmentflowErrorCode = (typeof SegmentflowErrorCode)[keyof typeof SegmentflowErrorCode];

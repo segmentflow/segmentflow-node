@@ -13,3 +13,17 @@ export {
   type RenderedEmailContent,
 } from "./jsx-email";
 export { SDK_VERSION } from "./version";
+export {
+  verifyWebhook,
+  webhooks,
+  WEBHOOK_SECRET_ENV,
+  WEBHOOK_TIMESTAMP_TOLERANCE_SECONDS,
+  WebhookVerificationError,
+  type VerifyWebhookOptions,
+  type WebhookBody,
+  type WebhookEvent,
+  type WebhookEventOf,
+  type WebhookEventType,
+  type WebhookHeaders,
+  type WebhookVerificationErrorReason,
+} from "./webhooks";

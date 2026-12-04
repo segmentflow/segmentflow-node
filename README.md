@@ -1,7 +1,7 @@
 # @segmentflow/node
 
 Send email, Form sign-ups and your app's users from your server with
-[Segmentflow](https://segmentflow.ai).
+[Segmentflow](https://segmentflow.ai), and verify the webhooks it sends you.
 
 ```bash
 npm install @segmentflow/node
@@ -194,6 +194,64 @@ await segmentflow.emails.batchSend({
   })),
 });
 ```
+
+## Receive webhooks
+
+Segmentflow POSTs an event to your Webhook Endpoint when something happens,
+such as `form.submitted`, `email.bounced` or `profile.unsubscribed`. Add an
+endpoint in the dashboard (Settings → Webhooks) and store its signing secret
+(`whsec_…`) as `SEGMENTFLOW_WEBHOOK_SECRET`.
+
+`verifyWebhook` checks the request's signature and timestamp and returns the
+typed event. Pass the raw body exactly as received, before any JSON parsing.
+It is async and uses Web Crypto only, so it also runs on edge runtimes
+(Vercel Edge, Cloudflare Workers, Deno, Bun). It needs no API key.
+
+```ts
+import { verifyWebhook, WebhookVerificationError } from "@segmentflow/node";
+
+// Next.js route handler
+export async function POST(request: Request) {
+  let event;
+  try {
+    event = await verifyWebhook(await request.text(), request.headers);
+  } catch (error) {
+    if (error instanceof WebhookVerificationError) {
+      console.warn("Rejected webhook:", error.reason);
+      return new Response(null, { status: 400 });
+    }
+    throw error;
+  }
+
+  switch (event.type) {
+    case "form.submitted":
+      await addLead(event.data.profile.email, event.data.fields);
+      break;
+    case "email.bounced":
+      await flagAddress(event.data.profile.email, event.data.bounceType);
+      break;
+  }
+  return new Response(null, { status: 204 });
+}
+```
+
+With Express, read the raw body with `express.raw({ type: "application/json" })`
+and pass `req.body` (a Buffer) and `req.headers`. A client you already have
+works too: `await segmentflow.webhooks.verify(body, headers)`.
+
+- **Errors:** `WebhookVerificationError.reason` is `missing_header`,
+  `invalid_signature`, `timestamp_too_old`, `timestamp_in_future` or
+  `invalid_payload`. Answer `400` and log it.
+- **Timestamps:** a request signed more than 5 minutes before or after your
+  server's clock is refused, so a captured request can't be replayed later.
+- **Rotating the secret:** for 24 hours each request is signed with the new and
+  the old secret. Pass both, `{ secret: [newSecret, oldSecret] }`, or just
+  the new one.
+- **Duplicates and order:** a retried event keeps its `id`; use it to skip
+  events you've handled. Events can arrive out of order; compare `occurredAt`.
+- **Types:** `WebhookEvent` is the union of every event, narrowed by `type`;
+  `WebhookEventOf<"email.bounced">` is one event. An event type newer than
+  your SDK version still verifies: ignore types you don't handle.
 
 ## Errors
 
