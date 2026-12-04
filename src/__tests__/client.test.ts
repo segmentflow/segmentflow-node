@@ -266,6 +266,130 @@ describe("forms.submit", () => {
   });
 });
 
+describe("profiles.upsert and profiles.batchUpsert", () => {
+  const PROFILE_ID = "018f7a35-3333-7333-8333-333333333333";
+  const upserted = {
+    profileId: PROFILE_ID,
+    created: true,
+    subscriptionStatus: "subscribed",
+    segment: { id: "seg-1", key: "trial-users", created: true, added: true },
+  };
+
+  it("pushes one of your app's users with the API key", async () => {
+    const fetchMock = createFetchMock(jsonResponse(200, upserted));
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const result = await client.profiles.upsert({
+      email: "ada@example.com",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      externalCustomerId: "user_42",
+      segment: "trial-users",
+    });
+
+    expect(result).toEqual(upserted);
+    const request = requestAt(fetchMock, 0);
+    expect(request.method).toBe("POST");
+    expect(request.url).toBe("https://api.segmentflow.ai/api/v1/profiles/upsert");
+    expect(request.headers.get("x-api-key")).toBe("sf_test_key");
+    expect(request.body).toEqual({
+      email: "ada@example.com",
+      firstName: "Ada",
+      lastName: "Lovelace",
+      externalCustomerId: "user_42",
+      segment: "trial-users",
+    });
+  });
+
+  it("sends subscribed and startJourneys when the caller sets them", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(200, {
+        ...upserted,
+        subscriptionStatus: "not_subscribed",
+        segment: null,
+      }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    await client.profiles.upsert({
+      email: "ada@example.com",
+      subscribed: false,
+      startJourneys: false,
+    });
+
+    expect(requestAt(fetchMock, 0).body).toEqual({
+      email: "ada@example.com",
+      subscribed: false,
+      startJourneys: false,
+    });
+  });
+
+  it("pushes a batch and returns one result per person", async () => {
+    const batch = {
+      results: [
+        { index: 0, status: "upserted", ...upserted },
+        {
+          index: 1,
+          status: "rejected",
+          code: "profile_erased",
+          message: "This email address was erased from Segmentflow.",
+        },
+      ],
+      summary: { upserted: 1, rejected: 1 },
+    };
+    const fetchMock = createFetchMock(jsonResponse(200, batch));
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const result = await client.profiles.batchUpsert({
+      profiles: [
+        { email: "ada@example.com", firstName: "Ada", startJourneys: false },
+        { email: "erased@example.com", startJourneys: false },
+      ],
+    });
+
+    expect(result).toEqual(batch);
+    const request = requestAt(fetchMock, 0);
+    expect(request.url).toBe(
+      "https://api.segmentflow.ai/api/v1/profiles/upsert/batch",
+    );
+    expect(request.body).toEqual({
+      profiles: [
+        { email: "ada@example.com", firstName: "Ada", startJourneys: false },
+        { email: "erased@example.com", startJourneys: false },
+      ],
+    });
+  });
+
+  it("throws a typed error for a rule-based Segment", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(400, {
+        errorCode: "BAD_REQUEST",
+        message: 'Segment "big-spenders" is a rule-based Segment.',
+      }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    await expect(
+      client.profiles.upsert({
+        email: "ada@example.com",
+        segment: "big-spenders",
+      }),
+    ).rejects.toBeInstanceOf(Segmentflow.BadRequestError);
+  });
+});
+
 describe("emails.get and templates.getByKey", () => {
   it("reads an EmailSend by id", async () => {
     const fetchMock = createFetchMock(
