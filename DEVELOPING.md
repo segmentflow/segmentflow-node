@@ -18,10 +18,33 @@ pnpm build   # tsdown, then publint and attw on the package
 - `src/generated/` is the API client that Fern generates from
   `fern/openapi.json`. Never edit it by hand.
 - `src/client.ts`, `src/emails-client.ts`, `src/forms-client.ts`,
-  `src/jsx-email.ts` and `src/index.ts` are the hand-written wrapper customers
-  use: the API key from `SEGMENTFLOW_API_KEY`, the browser guard, automatic
-  idempotency keys on `emails.send` and `forms.submit`, and
-  `emails.sendJsxEmail`.
+  `src/jsx-email.ts`, `src/webhooks.ts` and `src/index.ts` are the
+  hand-written wrapper customers use: the API key from `SEGMENTFLOW_API_KEY`,
+  the browser guard, automatic idempotency keys on `emails.send` and
+  `forms.submit`, `emails.sendJsxEmail`, and `webhooks.verify`.
+
+## Webhooks
+
+`src/webhooks.ts` verifies Standard Webhooks signatures with Web Crypto only
+(no `node:` imports), so it runs on Node.js 20+ and edge runtimes. Its event
+types are Fern's, generated from the spec's `WebhookEvent` component: no
+operation references that component, so `fern/openapi-overrides.yml` declares
+a webhook (`x-fern-webhook`) whose payload it is, plus a discriminator on
+`type`.
+
+The tests use two fixtures in `src/__tests__/fixtures/` that
+`pnpm update-spec` copies from the monorepo with the spec:
+
+- `webhook-signature-vectors.json`, the API signer's own test vectors
+  (`packages/node/shared/fixtures/`);
+- `webhook-event-samples.json`, one sample of every event type
+  (`packages/node/api-schemas/fixtures/`), the data a dashboard test event
+  carries.
+
+A test checks that every event type in `fern/openapi.json` has a sample and
+an entry in its type map, so a new event type in the spec fails the tests
+until both are there. `src/__tests__/webhooks.edge.test.ts` runs the vectors
+in Vercel's edge runtime (`@edge-runtime/vm`).
 
 ## Update the API client
 
@@ -32,7 +55,7 @@ segmentflow-ai monorepo generates from its API routes. When the API changes:
 pnpm update-spec ~/git-projects/segmentflow-ai
 ```
 
-That copies the spec and regenerates `src/generated` with Fern's open-source
+That copies the spec and the webhook test fixtures, and regenerates `src/generated` with Fern's open-source
 generator in Docker (Docker must be running; no Fern account is needed).
 `pnpm generate` regenerates without copying a new spec.
 

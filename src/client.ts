@@ -3,6 +3,7 @@ import { FormsClient } from "./forms-client";
 import { SegmentflowClient as GeneratedClient } from "./generated/Client";
 import { SegmentflowError } from "./generated/errors/index";
 import { SDK_VERSION } from "./version";
+import { webhooks } from "./webhooks";
 
 const API_KEY_ENV = "SEGMENTFLOW_API_KEY";
 
@@ -78,5 +79,14 @@ export class SegmentflowClient extends GeneratedClient {
   public override get forms(): FormsClient {
     this.formsClient ??= new FormsClient(this._options);
     return this.formsClient;
+  }
+
+  /**
+   * `webhooks.verify(body, headers)` checks a webhook request's signature and
+   * timestamp and returns the typed event. It needs no API key: servers that
+   * only receive webhooks can import `verifyWebhook` instead.
+   */
+  public get webhooks(): typeof webhooks {
+    return webhooks;
   }
 }

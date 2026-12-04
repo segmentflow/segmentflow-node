@@ -59,3 +59,16 @@ jobs:
             if (sent.status !== 'Queued' || !sent.key) throw new Error('send failed on Node 20');
             console.log('esm ok', sent.key);
           "
+      - name: Verify a webhook with the built package on Node 20
+        run: |
+          node --input-type=module -e "
+            import { createHmac } from 'node:crypto';
+            import { verifyWebhook } from './dist/index.mjs';
+            const key = Buffer.from('ci-webhook-secret');
+            const body = JSON.stringify({ id: 'e1', type: 'form.submitted', version: 1, occurredAt: '2026-12-01T00:00:00.000Z', organizationId: 'o1', test: true, data: {} });
+            const ts = Math.floor(Date.now() / 1000);
+            const signature = 'v1,' + createHmac('sha256', key).update('e1.' + ts + '.' + body).digest('base64');
+            const event = await verifyWebhook(Buffer.from(body), { 'webhook-id': 'e1', 'webhook-timestamp': String(ts), 'webhook-signature': signature }, { secret: 'whsec_' + key.toString('base64') });
+            if (event.type !== 'form.submitted') throw new Error('webhook verification failed on Node 20');
+            console.log('webhooks ok');
+          "
