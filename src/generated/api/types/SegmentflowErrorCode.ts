@@ -46,6 +46,7 @@ export const SegmentflowErrorCode = {
     TemplateKeyInUse: "TEMPLATE_KEY_IN_USE",
     TemplateNameInUse: "TEMPLATE_NAME_IN_USE",
     UploadedTemplateReadOnly: "UPLOADED_TEMPLATE_READ_ONLY",
+    UploadedTemplateDataInvalid: "UPLOADED_TEMPLATE_DATA_INVALID",
     TemplateGroupNotFound: "TEMPLATE_GROUP_NOT_FOUND",
     TemplateGroupInUse: "TEMPLATE_GROUP_IN_USE",
     FormNotDeployed: "FORM_NOT_DEPLOYED",

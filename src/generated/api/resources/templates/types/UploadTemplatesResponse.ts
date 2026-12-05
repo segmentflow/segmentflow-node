@@ -615,6 +615,7 @@ export namespace UploadTemplatesResponse {
             variables: Upload.Variables.Item[];
             source: Upload.Source;
             uploadedAt: Segmentflow.IsoDateTimeString;
+            uploadedBy: Upload.UploadedBy;
         }
 
         export namespace Upload {
@@ -656,6 +657,23 @@ export namespace UploadTemplatesResponse {
                     Html: "html",
                 } as const;
                 export type Renderer = (typeof Renderer)[keyof typeof Renderer];
+            }
+
+            export interface UploadedBy {
+                apiKey: UploadedBy.ApiKey | null;
+                member: UploadedBy.Member | null;
+            }
+
+            export namespace UploadedBy {
+                export interface ApiKey {
+                    id: string;
+                    name: string | null;
+                }
+
+                export interface Member {
+                    id: string;
+                    name: string;
+                }
             }
         }
     }

@@ -172,6 +172,86 @@ describe("emails.send", () => {
   });
 });
 
+describe("emails.send with an Uploaded Template", () => {
+  it("returns the Uploaded Template version the send used", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(202, {
+        ...queuedSend,
+        source: {
+          type: "template",
+          templateId: "018f7a35-2222-7222-8222-222222222222",
+          uploadedVersion: {
+            id: "018f7a35-3333-7333-8333-333333333333",
+            version: 3,
+            renderer: "react-email",
+          },
+        },
+      }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const sent = await client.emails.send({
+      templateKey: "order-shipped",
+      from: "Acme <orders@acme.example>",
+      to: { email: "ada@example.com" },
+      data: { firstName: "Ada", orderNumber: 1042 },
+    });
+
+    expect(requestAt(fetchMock, 0).body).toMatchObject({
+      templateKey: "order-shipped",
+      data: { firstName: "Ada", orderNumber: 1042 },
+    });
+    expect(sent.source).toMatchObject({
+      type: "template",
+      uploadedVersion: { version: 3, renderer: "react-email" },
+    });
+  });
+
+  it("throws UnprocessableEntityError when data can't fill the Template", async () => {
+    const problem = {
+      code: "missing_value",
+      path: "data.orderNumber",
+      variable: "orderNumber",
+      message:
+        '"orderNumber" is required: send data.orderNumber, or give it a fallback when uploading.',
+    };
+    const fetchMock = createFetchMock(
+      jsonResponse(422, {
+        error: {
+          code: "UPLOADED_TEMPLATE_DATA_INVALID",
+          message: "data can't fill the Uploaded Template.",
+          details: { problems: [problem] },
+        },
+      }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const error = await client.emails
+      .send({
+        templateKey: "order-shipped",
+        from: "Acme <orders@acme.example>",
+        to: { email: "ada@example.com" },
+      })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(Segmentflow.UnprocessableEntityError);
+    expect((error as Segmentflow.UnprocessableEntityError).body).toMatchObject({
+      error: {
+        code: Segmentflow.SegmentflowErrorCode.UploadedTemplateDataInvalid,
+        details: { problems: [problem] },
+      },
+    });
+    // A refused send is not retried.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("forms.submit", () => {
   const FORM_ID = "018f7a35-2222-7222-8222-222222222222";
   const accepted = { status: "accepted", message: "Check your inbox." };
