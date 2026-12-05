@@ -3,6 +3,7 @@ import { FormsClient } from "./forms-client";
 import { SegmentflowClient as GeneratedClient } from "./generated/Client";
 import { SegmentflowError } from "./generated/errors/index";
 import { SDK_VERSION } from "./version";
+import { TemplatesClient } from "./templates-client";
 import { webhooks } from "./webhooks";
 
 const API_KEY_ENV = "SEGMENTFLOW_API_KEY";
@@ -46,6 +47,7 @@ function isBrowser(): boolean {
 export class SegmentflowClient extends GeneratedClient {
   private emailsClient: EmailsClient | undefined;
   private formsClient: FormsClient | undefined;
+  private templatesClient: TemplatesClient | undefined;
 
   public constructor(options: SegmentflowClientOptions = {}) {
     const {
@@ -79,6 +81,11 @@ export class SegmentflowClient extends GeneratedClient {
   public override get forms(): FormsClient {
     this.formsClient ??= new FormsClient(this._options);
     return this.formsClient;
+  }
+
+  public override get templates(): TemplatesClient {
+    this.templatesClient ??= new TemplatesClient(this._options);
+    return this.templatesClient;
   }
 
   /**

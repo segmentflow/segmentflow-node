@@ -1,5 +1,9 @@
 export { SegmentflowClient, type SegmentflowClientOptions } from "./client";
-export { EmailsClient, type SendJsxEmailRequest } from "./emails-client";
+export {
+  EmailsClient,
+  type SendJsxEmailRequest,
+  type SendReactEmailRequest,
+} from "./emails-client";
 export { FormsClient } from "./forms-client";
 export * as Segmentflow from "./generated/api/index";
 export { SegmentflowEnvironment } from "./generated/environments";
@@ -12,6 +16,16 @@ export {
   type JsxEmailElement,
   type RenderedEmailContent,
 } from "./jsx-email";
+export { renderReactEmail, type ReactEmailElement } from "./react-email";
+export {
+  TemplatesClient,
+  type TemplateData,
+  type TemplateUploadHelpers,
+  type TemplateVariableOptions,
+  type UploadComponentRequest,
+  type UploadJsxEmailRequest,
+  type UploadReactEmailRequest,
+} from "./templates-client";
 export { SDK_VERSION } from "./version";
 export {
   verifyWebhook,

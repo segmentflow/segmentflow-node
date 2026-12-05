@@ -5,6 +5,7 @@ import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } 
 import { mergeHeaders } from "../../../../core/headers.js";
 import * as core from "../../../../core/index.js";
 import { toJson } from "../../../../core/json.js";
+import { mergeAdditionalBodyParameters } from "../../../../core/requestBody.js";
 import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
@@ -232,6 +233,117 @@ export class TemplatesClient {
             _response.rawResponse,
             "GET",
             "/api/v1/templates/key/{templateKey}",
+        );
+    }
+
+    /**
+     * Save HTML you rendered in code (with jsx-email, React Email or any other tool) as an Uploaded Template under this key. Mark the values each send fills in with `{{data.<path>}}` placeholders; `emails.send({ templateKey, data })` fills them. Uploading again with the same key adds a version, or changes nothing when the content is the same, so you can upload on every deploy. Segmentflow never runs your code, and Uploaded Templates can't be edited in Segmentflow. A key that belongs to a template made in Segmentflow is refused with `409` `TEMPLATE_KEY_IN_USE`, a name another template uses in that language with `409` `TEMPLATE_NAME_IN_USE`, and an invalid upload with `400` listing every problem in `details.issues`.
+     *
+     * @param {Segmentflow.UploadTemplatesRequest} request
+     * @param {TemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.ConflictError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.templates.upload({
+     *         templateKey: "templateKey",
+     *         name: "name",
+     *         purpose: "Transactional",
+     *         subject: "subject",
+     *         html: "html"
+     *     })
+     */
+    public upload(
+        request: Segmentflow.UploadTemplatesRequest,
+        requestOptions?: TemplatesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.UploadTemplatesResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__upload(request, requestOptions));
+    }
+
+    private async __upload(
+        request: Segmentflow.UploadTemplatesRequest,
+        requestOptions?: TemplatesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.UploadTemplatesResponse>> {
+        const { templateKey, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/templates/key/${core.url.encodePathParam(templateKey, errors.SegmentflowError)}/upload`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.UploadTemplatesResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Segmentflow.ConflictError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PUT",
+            "/api/v1/templates/key/{templateKey}/upload",
         );
     }
 

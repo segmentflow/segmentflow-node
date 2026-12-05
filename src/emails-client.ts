@@ -2,6 +2,7 @@ import type * as Segmentflow from "./generated/api/index";
 import { EmailsClient as GeneratedEmailsClient } from "./generated/api/resources/emails/client/Client";
 import type * as core from "./generated/core/index";
 import { renderJsxEmail, type JsxEmailElement } from "./jsx-email";
+import { renderReactEmail, type ReactEmailElement } from "./react-email";
 
 type SendRequest = Segmentflow.SendEmailsRequest;
 type SendOptions = GeneratedEmailsClient.IdempotentRequestOptions;
@@ -16,6 +17,11 @@ export type SendJsxEmailRequest = Omit<
   /** `transactional` for receipts and password resets; `marketing` and `newsletter` need `subscriptionGroupId`. */
   purpose: NonNullable<SendRequest["purpose"]>;
   subject: string;
+};
+
+export type SendReactEmailRequest = Omit<SendJsxEmailRequest, "jsxEmail"> & {
+  /** The email component, with its variables as props: `<Welcome name={name} />`. */
+  react: ReactEmailElement;
 };
 
 /**
@@ -41,6 +47,20 @@ export class EmailsClient extends GeneratedEmailsClient {
   ): Promise<Segmentflow.SendEmailsResponse> {
     const { jsxEmail, ...envelope } = request;
     const content = await renderJsxEmail(jsxEmail);
+    return this.send({ ...envelope, content }, requestOptions);
+  }
+
+  /**
+   * Renders a React Email component on your server with `@react-email/render`
+   * and sends the result, for emails with lists or conditions that an
+   * Uploaded Template's placeholders can't express.
+   */
+  public async sendReactEmail(
+    request: SendReactEmailRequest,
+    requestOptions?: SendOptions,
+  ): Promise<Segmentflow.SendEmailsResponse> {
+    const { react, ...envelope } = request;
+    const content = await renderReactEmail(react);
     return this.send({ ...envelope, content }, requestOptions);
   }
 }

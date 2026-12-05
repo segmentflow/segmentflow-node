@@ -18,10 +18,23 @@ pnpm build   # tsdown, then publint and attw on the package
 - `src/generated/` is the API client that Fern generates from
   `fern/openapi.json`. Never edit it by hand.
 - `src/client.ts`, `src/emails-client.ts`, `src/forms-client.ts`,
-  `src/jsx-email.ts`, `src/webhooks.ts` and `src/index.ts` are the
+  `src/templates-client.ts`, `src/jsx-email.ts`, `src/react-email.ts`,
+  `src/placeholders.ts`, `src/webhooks.ts` and `src/index.ts` are the
   hand-written wrapper customers use: the API key from `SEGMENTFLOW_API_KEY`,
   the browser guard, automatic idempotency keys on `emails.send` and
-  `forms.submit`, `emails.sendJsxEmail`, and `webhooks.verify`.
+  `forms.submit`, `emails.sendJsxEmail` and `sendReactEmail`,
+  `templates.uploadJsxEmail` and `uploadReactEmail`, and `webhooks.verify`.
+
+## Uploaded Templates
+
+`templates.uploadJsxEmail` and `uploadReactEmail` render the component
+locally with the optional peer (`jsx-email` or `@react-email/render`),
+scan the HTML for `{{data.<path>}}` placeholders with the same rules as the
+API (`src/placeholders.ts`), fail naming the prop when a component changed a
+placeholder, warn about and drop variables that didn't appear, and upload
+the HTML (never the renderers' plain text, which upper-cases headings) with
+the source details. The tests render real components of both libraries,
+which are dev dependencies.
 
 ## Webhooks
 

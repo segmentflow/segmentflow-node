@@ -19,8 +19,9 @@ email as your Organization, so it must never reach a browser.
    **Unified API** and store it as `SEGMENTFLOW_API_KEY`. Only Organization
    owners and admins can create keys. Give it the scopes for what you call:
    `emails:write` and `emails:read` for `emails.*`, `templates:read` for
-   `templates.*`, `forms:write` for `forms.submit`, `profiles:write` for
-   `profiles.upsert` and `profiles.batchUpsert`.
+   reading `templates.*`, `templates:write` for uploading templates,
+   `forms:write` for `forms.submit`, `profiles:write` for `profiles.upsert`
+   and `profiles.batchUpsert`.
 
 ```ts
 import { SegmentflowClient } from "@segmentflow/node";
@@ -99,6 +100,89 @@ verified Sending Domain.
 
 To render without sending, `renderJsxEmail(<ReceiptEmail … />)` returns the
 `content` object that `emails.send` accepts.
+
+## Send a React Email component
+
+The same for [React Email](https://react.email): the SDK renders the
+component with `@react-email/render` on your server, as Resend's SDK does.
+
+```bash
+npm install @react-email/components @react-email/render react react-dom
+```
+
+```tsx
+await segmentflow.emails.sendReactEmail({
+  react: <WelcomeEmail name="Ada" />,
+  purpose: "transactional",
+  subject: "Welcome to Acme",
+  from: "Acme <hello@acme.com>",
+  to: { email: "ada@example.com" },
+});
+```
+
+`renderReactEmail(<WelcomeEmail … />)` renders without sending.
+
+## Upload a component as a Template
+
+Instead of rendering on every send, upload the component once, for example on
+every deploy, and send it by its Template Key. The SDK renders it on your
+machine (Segmentflow never runs your code) and saves it as an **Uploaded
+Template**: Members see it in the dashboard with an "Uploaded" label, can
+preview it and send themselves a test, but can't edit it.
+
+Mark each value a send fills in with `data(name)`. It returns the placeholder
+`{{data.name}}`, which each send replaces with `data.name`, HTML-escaped.
+Give a variable a `fallback` for sends that leave it out (without one, it is
+required), a `sample` for previews and test emails, and `sensitive: true` for
+values such as password-reset links that Segmentflow shouldn't keep.
+
+```tsx
+const uploaded = await segmentflow.templates.uploadJsxEmail({
+  templateKey: "order-shipped",
+  name: "Order shipped",
+  purpose: "Transactional",
+  subject: ({ data }) => `Order ${data("orderNumber")} is on its way`,
+  file: "emails/order-shipped.tsx",
+  render: ({ data }) => (
+    <OrderShipped
+      firstName={data("firstName", { fallback: "there", sample: "Ada" })}
+      orderNumber={data("orderNumber", { sample: "1042" })}
+      trackingUrl={data("trackingUrl", { sample: "https://acme.com/t/1042" })}
+    />
+  ),
+});
+console.log(uploaded.result); // "created", "updated" or "unchanged"
+```
+
+`templates.uploadReactEmail` takes the same arguments for a React Email
+component. Uploading the same key again adds a version, or changes nothing
+when the email is the same, so it is safe to run on every deploy.
+
+Then send it like any Template:
+
+```ts
+await segmentflow.emails.send({
+  templateKey: "order-shipped",
+  from: "Acme <orders@acme.com>",
+  to: { email: "ada@example.com" },
+  data: {
+    firstName: "Ada",
+    orderNumber: "1042",
+    trackingUrl: "https://acme.com/t/1042",
+  },
+});
+```
+
+A placeholder is a value the component prints as it is. If a component
+changes one (upper-cases it, cuts it short or formats it), the upload fails
+and names the prop: send that email per send with `sendJsxEmail` or
+`sendReactEmail` instead, as you would for lists and conditions. A variable
+that doesn't appear in the email (a condition hid it) is left out with a
+warning. Each send builds the plain text from the filled HTML.
+
+Built your HTML some other way (MJML, your own build step)? Upload it with
+`templates.upload({ templateKey, name, purpose, subject, html, variables })`,
+writing the placeholders yourself.
 
 ## Check what happened
 
