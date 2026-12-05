@@ -65,6 +65,7 @@ export namespace ListTemplatesResponseItem {
         export const Mode = {
             ManualMessageDocument: "manual_message_document",
             AutomatedEmailSpec: "automated_email_spec",
+            UploadedHtml: "uploaded_html",
         } as const;
         export type Mode = (typeof Mode)[keyof typeof Mode];
         export const ModeSource = {
@@ -76,6 +77,7 @@ export namespace ListTemplatesResponseItem {
         export const Label = {
             ManualEditor: "Manual editor",
             AutopilotDesign: "Autopilot design",
+            Uploaded: "Uploaded",
             Unknown: "Unknown",
         } as const;
         export type Label = (typeof Label)[keyof typeof Label];
@@ -114,6 +116,7 @@ export namespace ListTemplatesResponseItem {
                     BrandkitResolutionFailed: "brandkit_resolution_failed",
                     NotReadyToSend: "not_ready_to_send",
                     SectionDesign: "section_design",
+                    UploadedTemplate: "uploaded_template",
                 } as const;
                 export type Item = (typeof Item)[keyof typeof Item];
             }
@@ -153,6 +156,7 @@ export namespace ListTemplatesResponseItem {
                     BrandkitResolutionFailed: "brandkit_resolution_failed",
                     NotReadyToSend: "not_ready_to_send",
                     SectionDesign: "section_design",
+                    UploadedTemplate: "uploaded_template",
                 } as const;
                 export type Item = (typeof Item)[keyof typeof Item];
             }
@@ -192,6 +196,7 @@ export namespace ListTemplatesResponseItem {
                     BrandkitResolutionFailed: "brandkit_resolution_failed",
                     NotReadyToSend: "not_ready_to_send",
                     SectionDesign: "section_design",
+                    UploadedTemplate: "uploaded_template",
                 } as const;
                 export type Item = (typeof Item)[keyof typeof Item];
             }
@@ -231,6 +236,7 @@ export namespace ListTemplatesResponseItem {
                     BrandkitResolutionFailed: "brandkit_resolution_failed",
                     NotReadyToSend: "not_ready_to_send",
                     SectionDesign: "section_design",
+                    UploadedTemplate: "uploaded_template",
                 } as const;
                 export type Item = (typeof Item)[keyof typeof Item];
             }
@@ -270,6 +276,7 @@ export namespace ListTemplatesResponseItem {
                     BrandkitResolutionFailed: "brandkit_resolution_failed",
                     NotReadyToSend: "not_ready_to_send",
                     SectionDesign: "section_design",
+                    UploadedTemplate: "uploaded_template",
                 } as const;
                 export type Item = (typeof Item)[keyof typeof Item];
             }

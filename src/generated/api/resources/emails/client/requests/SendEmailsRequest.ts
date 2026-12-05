@@ -44,7 +44,7 @@ export namespace SendEmailsRequest {
     export interface Content {
         /** Rendered-source discriminator. V1 accepts content wrappers with HTML prepared before the API call. */
         type: Content.Type;
-        /** Renderer identifier for HTML produced by the official TypeScript SDK JSX Email helper or compatible clients. */
+        /** Who rendered the HTML: `jsx-email` for the official TypeScript SDK's jsx-email helper, `react-email` for its React Email helper. Both send the same way; clients that render HTML themselves may send either. */
         renderer: Content.Renderer;
         /** Rendered HTML body. Segmentflow validates byte limits, injects marketing/newsletter compliance from purpose, and applies tracking at send time. Limit: 1 MiB UTF-8. */
         html: string;
@@ -60,9 +60,10 @@ export namespace SendEmailsRequest {
             Rendered: "rendered",
         } as const;
         export type Type = (typeof Type)[keyof typeof Type];
-        /** Renderer identifier for HTML produced by the official TypeScript SDK JSX Email helper or compatible clients. */
+        /** Who rendered the HTML: `jsx-email` for the official TypeScript SDK's jsx-email helper, `react-email` for its React Email helper. Both send the same way; clients that render HTML themselves may send either. */
         export const Renderer = {
             JsxEmail: "jsx-email",
+            ReactEmail: "react-email",
         } as const;
         export type Renderer = (typeof Renderer)[keyof typeof Renderer];
     }

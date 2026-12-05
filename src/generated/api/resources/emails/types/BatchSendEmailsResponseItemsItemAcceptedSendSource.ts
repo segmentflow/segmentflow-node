@@ -24,6 +24,7 @@ export namespace BatchSendEmailsResponseItemsItemAcceptedSendSource {
     export namespace BatchSendEmailsResponseItemsItemAcceptedSendSourceRendered {
         export const Renderer = {
             JsxEmail: "jsx-email",
+            ReactEmail: "react-email",
         } as const;
         export type Renderer = (typeof Renderer)[keyof typeof Renderer];
     }

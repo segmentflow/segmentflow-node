@@ -19,7 +19,7 @@ interface JsxEmailRenderer {
   renderPlainText(component: JsxEmailElement): Promise<string>;
 }
 
-async function loadJsxEmail(): Promise<JsxEmailRenderer> {
+export async function loadJsxEmail(): Promise<JsxEmailRenderer> {
   try {
     return await import("jsx-email");
   } catch (error) {

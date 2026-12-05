@@ -1,6 +1,6 @@
 {
   "name": "@segmentflow/node",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Send email from your server with Segmentflow",
   "keywords": [
     "segmentflow",
@@ -59,10 +59,14 @@
     "update-spec": "bash scripts/update-spec.sh"
   },
   "peerDependencies": {
+    "@react-email/render": "^1.0.0 || ^2.0.0",
     "jsx-email": "^3.0.0",
     "react": ">=18"
   },
   "peerDependenciesMeta": {
+    "@react-email/render": {
+      "optional": true
+    },
     "jsx-email": {
       "optional": true
     },
@@ -73,6 +77,8 @@
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.1",
     "@edge-runtime/vm": "^5.0.0",
+    "@react-email/components": "1.0.12",
+    "@react-email/render": "2.3.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.2.17",
     "jsx-email": "3.2.1",
