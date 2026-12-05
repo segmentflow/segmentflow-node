@@ -14,7 +14,7 @@ export interface UploadTemplatesRequest {
     /** Stable developer key for the Template. */
     templateKey: string;
     name: string;
-    /** The Template's purpose. Uploaded Templates are `Transactional` for now. */
+    /** The Template's purpose. Sends of a `Promotional` or `Newsletter` Template need a `subscriptionGroupId` and get Segmentflow's unsubscribe footer and List-Unsubscribe header; `Transactional` sends get neither. */
     purpose: UploadTemplatesRequest.Purpose;
     /** The subject line. It may use `{{data.<path>}}` placeholders. */
     subject: string;
@@ -29,9 +29,11 @@ export interface UploadTemplatesRequest {
 }
 
 export namespace UploadTemplatesRequest {
-    /** The Template's purpose. Uploaded Templates are `Transactional` for now. */
+    /** The Template's purpose. Sends of a `Promotional` or `Newsletter` Template need a `subscriptionGroupId` and get Segmentflow's unsubscribe footer and List-Unsubscribe header; `Transactional` sends get neither. */
     export const Purpose = {
         Transactional: "Transactional",
+        Promotional: "Promotional",
+        Newsletter: "Newsletter",
     } as const;
     export type Purpose = (typeof Purpose)[keyof typeof Purpose];
 

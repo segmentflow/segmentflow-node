@@ -13,6 +13,32 @@ export namespace BatchSendEmailsResponseItemsItemAcceptedSendSource {
     export interface Template {
         type: "template";
         templateId: string;
+        /** For an Uploaded Template: the version that was current when the send was accepted. Uploads after acceptance don't change the send. */
+        uploadedVersion?: BatchSendEmailsResponseItemsItemAcceptedSendSourceTemplate.UploadedVersion | undefined;
+    }
+
+    export namespace BatchSendEmailsResponseItemsItemAcceptedSendSourceTemplate {
+        /**
+         * For an Uploaded Template: the version that was current when the send was accepted. Uploads after acceptance don't change the send.
+         */
+        export interface UploadedVersion {
+            /** Uploaded version id. */
+            id: string;
+            /** The version number: 1, 2, 3 and so on. */
+            version: number;
+            /** How the HTML was made: `jsx-email` or `react-email` when an SDK rendered a component, `html` for ready-made HTML. */
+            renderer: UploadedVersion.Renderer;
+        }
+
+        export namespace UploadedVersion {
+            /** How the HTML was made: `jsx-email` or `react-email` when an SDK rendered a component, `html` for ready-made HTML. */
+            export const Renderer = {
+                JsxEmail: "jsx-email",
+                ReactEmail: "react-email",
+                Html: "html",
+            } as const;
+            export type Renderer = (typeof Renderer)[keyof typeof Renderer];
+        }
     }
 
     export interface Rendered {

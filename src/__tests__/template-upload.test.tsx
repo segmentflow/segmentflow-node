@@ -314,6 +314,61 @@ describe("templates.upload", () => {
   });
 });
 
+describe("marketing purposes", () => {
+  it.each([
+    ["uploadJsxEmail", "Promotional"],
+    ["uploadReactEmail", "Newsletter"],
+  ] as const)(
+    "%s uploads a %s Template with its sensitive variables",
+    async (upload, purpose) => {
+      const { client, request } = harness();
+      const Shipped =
+        upload === "uploadJsxEmail" ? JsxEmailShipped : ReactEmailShipped;
+
+      await client.templates[upload]({
+        templateKey: "spring-sale",
+        name: "Spring sale",
+        purpose,
+        subject: "Spring sale",
+        render: ({ data }) => (
+          <Shipped
+            firstName={data("firstName", { fallback: "there" })}
+            orderNumber={data("code", { sample: "SPRING10" })}
+            trackingUrl={data("offerUrl", { sensitive: true })}
+          />
+        ),
+      });
+
+      expect(request().body).toMatchObject({
+        purpose,
+        variables: {
+          firstName: { fallback: "there" },
+          code: { sample: "SPRING10" },
+          offerUrl: { sensitive: true },
+        },
+      });
+    },
+  );
+
+  it("uploads ready-made HTML as a Newsletter Template", async () => {
+    const { client, request } = harness();
+
+    await client.templates.upload({
+      templateKey: "weekly",
+      name: "Weekly",
+      purpose: "Newsletter",
+      subject: "This week",
+      html: '<a href="{{data.resetUrl}}">Read</a>',
+      variables: { resetUrl: { sensitive: true } },
+    });
+
+    expect(request().body).toMatchObject({
+      purpose: "Newsletter",
+      variables: { resetUrl: { sensitive: true } },
+    });
+  });
+});
+
 describe("emails.sendReactEmail", () => {
   it("renders HTML and text with @react-email/render and sends react-email content", async () => {
     const { client, request } = harness();

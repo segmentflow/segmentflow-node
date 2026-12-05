@@ -158,6 +158,10 @@ console.log(uploaded.result); // "created", "updated" or "unchanged"
 component. Uploading the same key again adds a version, or changes nothing
 when the email is the same, so it is safe to run on every deploy.
 
+`purpose` is `"Transactional"`, `"Promotional"` or `"Newsletter"`. Sends of a
+Promotional or Newsletter Template need a `subscriptionGroupId` and get
+Segmentflow's unsubscribe footer.
+
 Then send it like any Template:
 
 ```ts
@@ -172,6 +176,12 @@ await segmentflow.emails.send({
   },
 });
 ```
+
+A send whose `data` can't fill the Template (a required variable is missing,
+a link variable gets a value that isn't an https, http, mailto or tel link, or
+a value is an object or a list) throws `Segmentflow.UnprocessableEntityError`
+with the code `UPLOADED_TEMPLATE_DATA_INVALID`; `error.body.details.problems`
+lists every problem. Nothing is sent.
 
 A placeholder is a value the component prints as it is. If a component
 changes one (upper-cases it, cuts it short or formats it), the upload fails
