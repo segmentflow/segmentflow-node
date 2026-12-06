@@ -78,6 +78,19 @@ new operation in the spec needs an entry: a group and method name, or
 `x-fern-ignore: true`. `fern/openapi-overlay.yml`
 turns the `Idempotency-Key` header into a request option.
 
+If generation stalls at "Executing generator", Docker is probably pulling the
+generator image through Docker Desktop's credential helper, which can hang
+waiting for the keychain. Pull the image once without it, then generate again:
+
+```bash
+mkdir -p /tmp/fern-docker && echo '{}' > /tmp/fern-docker/config.json
+DOCKER_CONFIG=/tmp/fern-docker docker pull fernapi/fern-typescript-sdk:3.109.3
+```
+
+Fern's Python generator turns a property typed only as `null` into invalid
+code. `fern/openapi-overrides.yml` retypes such properties (see
+`ReceivedEmail.repliesTo`); give a new one the same treatment.
+
 Stay on `fern/generators.yml`: Fern's `sdk-config.yml` needs generator 4.x,
 which Fern runs only on its own servers.
 

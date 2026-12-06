@@ -347,6 +347,121 @@ works too: `await segmentflow.webhooks.verify(body, headers)`.
   `WebhookEventOf<"email.bounced">` is one event. An event type newer than
   your SDK version still verifies: ignore types you don't handle.
 
+## Read email you receive
+
+Email sent to your store's receiving addresses (your Hosted Receiving Domain,
+or a Sending Domain with receiving turned on) is kept for 30 days. Listen for
+the `email.received` webhook, or list what arrived:
+
+```ts
+const page = await segmentflow.emails.receiving.list({
+  to: "support@your-store.example",
+  limit: 20,
+});
+for (const email of page.data) {
+  console.log(email.from, email.subject, email.snippet);
+}
+// Pass page.nextCursor as cursor for the next page; null means no more.
+// Pass spam: "exclude" to leave out spam, or spam: "only" to see just spam.
+```
+
+Read one email with its text and HTML bodies, headers and authentication
+results. `event.data.receivedEmailId` in an `email.received` webhook is the id
+to pass:
+
+```ts
+const email = await segmentflow.emails.receiving.get({
+  id: event.data.receivedEmailId,
+});
+console.log(email.text ?? email.html);
+// email.authentication.spf / dkim / dmarc: pass | fail | gray | ...
+// email.raw.downloadUrl: the original message (.eml), for 15 minutes
+```
+
+Download attachments through short-lived links (15 minutes); ask again for a
+fresh link:
+
+```ts
+const { data: attachments } = await segmentflow.emails.receiving.attachments.list({
+  id: email.id,
+});
+for (const attachment of attachments) {
+  const response = await fetch(attachment.downloadUrl);
+  await saveFile(attachment.filename ?? attachment.id, await response.arrayBuffer());
+}
+```
+
+`emails.receiving.delete({ id })` deletes an email and its files now, and
+`emails.receiving.domains.list()` shows the domains you receive at and whether
+each one is receiving. Received email is personal data: the API key needs the
+`received-emails:read` scope, and `received-emails:write` to delete.
+
+## Answer email you receive
+
+Pass `inReplyTo` with a received email's id to send your answer in the same
+thread: Segmentflow sets `In-Reply-To` and `References` from the email you're
+answering. You still choose the recipients. An unknown or deleted id fails
+with `UnprocessableEntityError`.
+
+A Next.js route handler that answers each `email.received` webhook:
+
+```ts
+import { SegmentflowClient, verifyWebhook } from "@segmentflow/node";
+
+const segmentflow = new SegmentflowClient();
+
+export async function POST(request: Request) {
+  const event = await verifyWebhook(await request.text(), request.headers);
+  if (event.type !== "email.received" || event.data.spam || event.data.autoReply) {
+    return new Response(null, { status: 204 });
+  }
+
+  const email = await segmentflow.emails.receiving.get({
+    id: event.data.receivedEmailId,
+  });
+  await segmentflow.emails.send({
+    templateKey: "support-reply",
+    to: { email: email.from },
+    inReplyTo: email.id,
+    data: { question: email.text ?? "" },
+  });
+  return new Response(null, { status: 204 });
+}
+```
+
+The same with Express. Read the raw body, not parsed JSON:
+
+```ts
+import express from "express";
+import { SegmentflowClient, verifyWebhook } from "@segmentflow/node";
+
+const segmentflow = new SegmentflowClient();
+const app = express();
+
+app.post(
+  "/webhooks/segmentflow",
+  express.raw({ type: "application/json" }),
+  async (req, res) => {
+    const event = await verifyWebhook(req.body, req.headers);
+    if (event.type === "email.received" && !event.data.spam && !event.data.autoReply) {
+      const email = await segmentflow.emails.receiving.get({
+        id: event.data.receivedEmailId,
+      });
+      await segmentflow.emails.send({
+        templateKey: "support-reply",
+        to: { email: email.from },
+        inReplyTo: email.id,
+      });
+    }
+    res.sendStatus(204);
+  },
+);
+```
+
+Catch `WebhookVerificationError` and answer `400`, as in
+[Receive webhooks](#receive-webhooks). Skip spam and automatic replies, such
+as out-of-office messages, so two auto-responders don't answer each other.
+
 ## Errors
 
 Failed requests throw a typed error, such as `Segmentflow.BadRequestError` or
