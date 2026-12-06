@@ -9,6 +9,7 @@ import * as environments from "../../../../environments.js";
 import { handleNonStatusCodeError } from "../../../../errors/handleNonStatusCodeError.js";
 import * as errors from "../../../../errors/index.js";
 import * as Segmentflow from "../../../index.js";
+import { ReceivingClient } from "../resources/receiving/client/Client.js";
 
 export declare namespace EmailsClient {
     export type Options = BaseClientOptions;
@@ -23,9 +24,14 @@ export declare namespace EmailsClient {
  */
 export class EmailsClient {
     protected readonly _options: NormalizedClientOptionsWithAuth<EmailsClient.Options>;
+    protected _receiving: ReceivingClient | undefined;
 
     constructor(options: EmailsClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
+    }
+
+    public get receiving(): ReceivingClient {
+        return (this._receiving ??= new ReceivingClient(this._options));
     }
 
     /**

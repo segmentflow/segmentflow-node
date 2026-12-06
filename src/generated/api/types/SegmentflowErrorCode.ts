@@ -49,6 +49,8 @@ export const SegmentflowErrorCode = {
     UploadedTemplateDataInvalid: "UPLOADED_TEMPLATE_DATA_INVALID",
     TemplateGroupNotFound: "TEMPLATE_GROUP_NOT_FOUND",
     TemplateGroupInUse: "TEMPLATE_GROUP_IN_USE",
+    TemplateRestyleNotLatest: "TEMPLATE_RESTYLE_NOT_LATEST",
+    TemplateRestyleTemplatesChanged: "TEMPLATE_RESTYLE_TEMPLATES_CHANGED",
     FormNotDeployed: "FORM_NOT_DEPLOYED",
     FormNotPublished: "FORM_NOT_PUBLISHED",
     ProfileNotFound: "PROFILE_NOT_FOUND",
@@ -82,5 +84,6 @@ export const SegmentflowErrorCode = {
     WebhookEndpointNotEnabled: "WEBHOOK_ENDPOINT_NOT_ENABLED",
     WebhookTestEventNotResendable: "WEBHOOK_TEST_EVENT_NOT_RESENDABLE",
     WebhookResendSinceTooOld: "WEBHOOK_RESEND_SINCE_TOO_OLD",
+    ReceivingNotAvailable: "RECEIVING_NOT_AVAILABLE",
 } as const;
 export type SegmentflowErrorCode = (typeof SegmentflowErrorCode)[keyof typeof SegmentflowErrorCode];

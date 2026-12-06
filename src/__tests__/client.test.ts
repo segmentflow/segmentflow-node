@@ -505,6 +505,181 @@ describe("emails.get and templates.getByKey", () => {
   });
 });
 
+const receivedEmailId = "018f7a35-2222-7222-8222-222222222222";
+const attachmentId = "018f7a35-3333-7333-8333-333333333333";
+
+const receivedSummary = {
+  id: receivedEmailId,
+  from: "ada@example.com",
+  fromName: "Ada Lovelace",
+  to: ["support@acme.example"],
+  cc: [],
+  receivedFor: ["support@acme.example"],
+  subject: "Where is my order?",
+  snippet: "Hi, order 1042 hasn't arrived yet.",
+  attachmentCount: 1,
+  receivedAt: "2026-12-06T10:00:00.000Z",
+  spam: false,
+  autoReply: false,
+  profileId: null,
+};
+
+const attachment = {
+  id: attachmentId,
+  filename: "receipt.pdf",
+  contentType: "application/pdf",
+  contentDisposition: "attachment",
+  contentId: null,
+  size: 2048,
+  downloadUrl: "https://files.example/receipt.pdf?signature=abc",
+  expiresAt: "2026-12-06T10:15:00.000Z",
+};
+
+describe("emails.receiving", () => {
+  it("lists received emails with filters and a cursor", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(200, { data: [receivedSummary], nextCursor: "next-page" }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const page = await client.emails.receiving.list({
+      to: "support@acme.example",
+      limit: 10,
+      cursor: "this-page",
+    });
+
+    expect(page.data[0]?.subject).toBe("Where is my order?");
+    expect(page.nextCursor).toBe("next-page");
+    const url = new URL(requestAt(fetchMock, 0).url);
+    expect(url.pathname).toBe("/api/v1/emails/receiving");
+    expect(url.searchParams.get("to")).toBe("support@acme.example");
+    expect(url.searchParams.get("limit")).toBe("10");
+    expect(url.searchParams.get("cursor")).toBe("this-page");
+    expect(requestAt(fetchMock, 0).headers.get("x-api-key")).toBe(
+      "sf_test_key",
+    );
+  });
+
+  it("reads one received email with its body and a link to the original", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(200, {
+        ...receivedSummary,
+        replyTo: [],
+        sentAt: "2026-12-06T09:59:58.000Z",
+        internetMessageId: "<abc@example.com>",
+        text: "Hi, order 1042 hasn't arrived yet.",
+        html: null,
+        headers: [{ name: "Subject", value: "Where is my order?" }],
+        authentication: { spf: "pass", dkim: "pass", dmarc: "pass" },
+        spamVerdict: "pass",
+        virusVerdict: "pass",
+        repliesTo: null,
+        attachments: [
+          {
+            id: attachmentId,
+            filename: "receipt.pdf",
+            contentType: "application/pdf",
+            contentDisposition: "attachment",
+            contentId: null,
+            size: 2048,
+          },
+        ],
+        raw: {
+          downloadUrl: "https://files.example/original.eml?signature=abc",
+          expiresAt: "2026-12-06T10:15:00.000Z",
+        },
+        replies: [],
+      }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const email = await client.emails.receiving.get({
+      id: receivedEmailId,
+      htmlFormat: "cid",
+    });
+
+    expect(email.text).toBe("Hi, order 1042 hasn't arrived yet.");
+    expect(email.authentication.dmarc).toBe("pass");
+    expect(email.raw.downloadUrl).toContain("original.eml");
+    const url = new URL(requestAt(fetchMock, 0).url);
+    expect(url.pathname).toBe(`/api/v1/emails/receiving/${receivedEmailId}`);
+    expect(url.searchParams.get("htmlFormat")).toBe("cid");
+  });
+
+  it("deletes a received email", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(200, { id: receivedEmailId, deleted: true }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    await client.emails.receiving.delete({ id: receivedEmailId });
+
+    const request = requestAt(fetchMock, 0);
+    expect(request.method).toBe("DELETE");
+    expect(request.url).toBe(
+      `https://api.segmentflow.ai/api/v1/emails/receiving/${receivedEmailId}`,
+    );
+  });
+
+  it("lists and reads attachments with short-lived download links", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(200, { data: [attachment] }),
+      jsonResponse(200, attachment),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const list = await client.emails.receiving.attachments.list({
+      id: receivedEmailId,
+    });
+    const one = await client.emails.receiving.attachments.get({
+      id: receivedEmailId,
+      attachmentId,
+    });
+
+    expect(list.data[0]?.downloadUrl).toBe(attachment.downloadUrl);
+    expect(one.filename).toBe("receipt.pdf");
+    expect(requestAt(fetchMock, 0).url).toBe(
+      `https://api.segmentflow.ai/api/v1/emails/receiving/${receivedEmailId}/attachments`,
+    );
+    expect(requestAt(fetchMock, 1).url).toBe(
+      `https://api.segmentflow.ai/api/v1/emails/receiving/${receivedEmailId}/attachments/${attachmentId}`,
+    );
+  });
+
+  it("lists the domains the store receives email at", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(200, {
+        data: [
+          { domain: "acme.inbound.example", kind: "hosted", status: "verified" },
+        ],
+      }),
+    );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const domains = await client.emails.receiving.domains.list();
+
+    expect(domains.data[0]?.kind).toBe("hosted");
+    expect(requestAt(fetchMock, 0).url).toBe(
+      "https://api.segmentflow.ai/api/v1/emails/receiving/domains",
+    );
+  });
+});
+
 describe("SegmentflowClient options", () => {
   it("reads the API key from SEGMENTFLOW_API_KEY", async () => {
     vi.stubEnv("SEGMENTFLOW_API_KEY", "sf_env_key");

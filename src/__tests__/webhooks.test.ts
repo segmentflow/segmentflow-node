@@ -179,6 +179,7 @@ const HANDLED: Record<WebhookEventType, true> = {
   "journey.enrollment.failed": true,
   "email.suppressed": true,
   "email.delivered": true,
+  "email.received": true,
 };
 
 /** Narrowing on `type` reaches each event's own data. */
@@ -188,6 +189,8 @@ function describeEvent(event: WebhookEvent): string {
       return event.data.profile.email;
     case "email.bounced":
       return event.data.bounceType;
+    case "email.received":
+      return event.data.receivedEmailId;
     case "profile.subscribed":
       return event.data.scope;
     default:
@@ -248,5 +251,57 @@ describe("typed events", () => {
         secret: signed.secret,
       }),
     ).resolves.toMatchObject({ type: "form.submitted" });
+  });
+});
+
+describe("answering email you receive", () => {
+  it("verifies email.received, reads the email and replies with inReplyTo", async () => {
+    vi.useFakeTimers({ now: signed.timestamp * 1000 });
+    const sample = samples.find((candidate) => candidate.type === "email.received");
+    if (!sample) throw new Error("The samples lost email.received");
+    const body = JSON.stringify(sample);
+    const signature = await signWebhook({ ...signed, id: sample.id, body });
+    const event = await verifyWebhook(
+      body,
+      { ...headersOf(signature), "webhook-id": sample.id },
+      { secret: signed.secret },
+    );
+    if (event.type !== "email.received") throw new Error("Wrong event type");
+    const receivedEmailId = event.data.receivedEmailId;
+
+    const fetchMock = vi.fn<typeof fetch>();
+    fetchMock
+      .mockResolvedValueOnce(
+        Response.json({
+          id: receivedEmailId,
+          from: event.data.from,
+          subject: event.data.subject,
+          text: "Where is my order?",
+        }),
+      )
+      .mockResolvedValueOnce(
+        Response.json(
+          { id: "018f7a35-1111-7111-8111-111111111111", status: "Queued" },
+          { status: 202 },
+        ),
+      );
+    const client = new SegmentflowClient({
+      apiKey: "sf_test_key",
+      fetch: fetchMock,
+    });
+
+    const email = await client.emails.receiving.get({ id: receivedEmailId });
+    await client.emails.send({
+      templateKey: "support-reply",
+      to: { email: email.from },
+      inReplyTo: email.id,
+    });
+
+    const [url, init] = fetchMock.mock.calls[1] ?? [];
+    expect(String(url)).toBe("https://api.segmentflow.ai/api/v1/emails");
+    expect(JSON.parse(String(init?.body))).toMatchObject({
+      to: { email: event.data.from },
+      inReplyTo: receivedEmailId,
+    });
   });
 });

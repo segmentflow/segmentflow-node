@@ -24,7 +24,8 @@ export type WebhookEvent =
     | Segmentflow.WebhookEvent.JourneyEnrollmentExited
     | Segmentflow.WebhookEvent.JourneyEnrollmentFailed
     | Segmentflow.WebhookEvent.EmailSuppressed
-    | Segmentflow.WebhookEvent.EmailDelivered;
+    | Segmentflow.WebhookEvent.EmailDelivered
+    | Segmentflow.WebhookEvent.EmailReceived;
 
 export namespace WebhookEvent {
     export interface FormSubmitted extends Segmentflow.FormSubmittedWebhookEvent {
@@ -101,5 +102,9 @@ export namespace WebhookEvent {
 
     export interface EmailDelivered extends Segmentflow.EmailDeliveredWebhookEvent {
         type: "email.delivered";
+    }
+
+    export interface EmailReceived extends Segmentflow.EmailReceivedWebhookEvent {
+        type: "email.received";
     }
 }
