@@ -29,7 +29,7 @@ export class FormsClient {
     }
 
     /**
-     * Sign a visitor up to a published Form from your server, as if they had filled in the Form on your site: Segmentflow creates or updates their Profile, records consent, adds them to the Form's Segment and starts its Journeys, such as the lead magnet delivery email.
+     * Sign a visitor up to a published Form from your server, as if they had filled in the Form on your site: Segmentflow creates or updates their Profile, records consent, adds them to the Form's Segment and starts its Journeys, such as its Sign-up email.
      *
      * @param {Segmentflow.SubmitFormsRequest} request
      * @param {FormsClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
@@ -116,10 +116,7 @@ export class FormsClient {
                         _response.rawResponse,
                     );
                 case 409:
-                    throw new Segmentflow.ConflictError(
-                        _response.error.body as Segmentflow.ErrorResponse,
-                        _response.rawResponse,
-                    );
+                    throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 case 429:
                     throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 case 500:

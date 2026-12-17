@@ -118,10 +118,7 @@ export class EmailsClient {
                         _response.rawResponse,
                     );
                 case 409:
-                    throw new Segmentflow.ConflictError(
-                        _response.error.body as Segmentflow.ErrorResponse,
-                        _response.rawResponse,
-                    );
+                    throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 case 422:
                     throw new Segmentflow.UnprocessableEntityError(
                         _response.error.body as Segmentflow.ErrorResponse,

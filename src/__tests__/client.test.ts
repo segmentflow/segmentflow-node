@@ -508,7 +508,9 @@ describe("emails.get and templates.getByKey", () => {
 const receivedEmailId = "018f7a35-2222-7222-8222-222222222222";
 const attachmentId = "018f7a35-3333-7333-8333-333333333333";
 
+const mailbox = { id: "018f7a35-4444-7444-8444-444444444444", name: "support", displayName: "Support" };
 const receivedSummary = {
+  arrivals: [{ mailbox, address: "support@acme.example", tag: null }],
   id: receivedEmailId,
   from: "ada@example.com",
   fromName: "Ada Lovelace",
@@ -546,6 +548,7 @@ describe("emails.receiving", () => {
     });
 
     const page = await client.emails.receiving.list({
+      mailboxId: mailbox.id,
       to: "support@acme.example",
       limit: 10,
       cursor: "this-page",
@@ -555,6 +558,8 @@ describe("emails.receiving", () => {
     expect(page.nextCursor).toBe("next-page");
     const url = new URL(requestAt(fetchMock, 0).url);
     expect(url.pathname).toBe("/api/v1/emails/receiving");
+    expect(url.searchParams.get("mailboxId")).toBe(mailbox.id);
+    expect(page.data[0]?.arrivals[0]?.mailbox?.name).toBe("support");
     expect(url.searchParams.get("to")).toBe("support@acme.example");
     expect(url.searchParams.get("limit")).toBe("10");
     expect(url.searchParams.get("cursor")).toBe("this-page");
@@ -662,7 +667,7 @@ describe("emails.receiving", () => {
     const fetchMock = createFetchMock(
       jsonResponse(200, {
         data: [
-          { domain: "acme.inbound.example", kind: "hosted", status: "verified" },
+          { domain: "acme.inbound.example", status: "verified" },
         ],
       }),
     );
@@ -673,7 +678,7 @@ describe("emails.receiving", () => {
 
     const domains = await client.emails.receiving.domains.list();
 
-    expect(domains.data[0]?.kind).toBe("hosted");
+    expect(domains.data[0]?.domain).toBe("acme.inbound.example");
     expect(requestAt(fetchMock, 0).url).toBe(
       "https://api.segmentflow.ai/api/v1/emails/receiving/domains",
     );
@@ -725,4 +730,16 @@ describe("SDK_VERSION", () => {
 
     expect(packageJson).toMatchObject({ version: SDK_VERSION });
   });
+});
+
+it("creates an API-only mailbox", async () => {
+  const fetchMock = createFetchMock(jsonResponse(201, { ...mailbox, inbox: false }));
+  const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+  const input = { displayName: "Support", name: "support", inbox: false };
+  const result = await client.mailboxes.create(input);
+  expect(result.inbox).toBe(false);
+  const request = requestAt(fetchMock, 0);
+  expect(request.method).toBe("POST");
+  expect(new URL(request.url).pathname).toBe("/api/v1/mailboxes");
+  expect(request.body).toEqual(input);
 });

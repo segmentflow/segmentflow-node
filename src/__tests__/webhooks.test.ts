@@ -267,6 +267,7 @@ describe("answering email you receive", () => {
       { secret: signed.secret },
     );
     if (event.type !== "email.received") throw new Error("Wrong event type");
+    expect(event.data.mailboxes[0]?.tag).toBe("order-1042");
     const receivedEmailId = event.data.receivedEmailId;
 
     const fetchMock = vi.fn<typeof fetch>();

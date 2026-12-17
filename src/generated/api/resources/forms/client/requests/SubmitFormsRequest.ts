@@ -12,7 +12,7 @@ export interface SubmitFormsRequest {
     formId: string;
     /** The visitor's email address. */
     email: string;
-    /** The Form's other fields, keyed by each field's name in the Form editor. Required fields must be present. File fields can't be sent here. */
+    /** The Form's other fields, keyed by each field's name in the Form editor. Required fields must be present. File fields can't be sent here. On a "Your own form (API)" Form, first_name and last_name fill the Profile's name, and any other text field fills the Profile property of the same name (org_name sets org_name), created if needed. A blank value, or a built-in, identity, language or country property, stays on the submission only. */
     fields?: Record<string, unknown>;
     /** Whether the visitor ticked the Form's consent checkbox. Recorded with the submission. */
     consentGiven?: boolean;
