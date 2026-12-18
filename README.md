@@ -349,8 +349,7 @@ works too: `await segmentflow.webhooks.verify(body, headers)`.
 
 ## Set up Mailboxes
 
-The Mailboxes methods below are on the main branch and will ship in the next
-SDK release after 0.7.0.
+Mailboxes and receiving email require SDK version 0.8.0 or later.
 
 Use a verified Sending Domain you own. On a domain dedicated to receiving
 email, call `domains.setReceiving({ id, enabled: true })`
@@ -416,7 +415,7 @@ console.log(email.text ?? email.html);
 // email.raw.downloadUrl: the original message (.eml), for 15 minutes
 ```
 
-When upgrading from 0.7.0, use `email.answeredMessageId` for the ID of the
+Use `email.answeredMessageId` for the ID of the
 message this email answers. `email.repliesTo` now returns a structured match or
 `null`. Its optional `source` identifies the broadcast, newsletter issue, or
 journey. On the webhook, `event.data.repliesTo` remains an optional message ID.
