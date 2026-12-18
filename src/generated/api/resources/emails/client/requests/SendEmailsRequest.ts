@@ -19,7 +19,7 @@ export interface SendEmailsRequest {
     senderProfileId?: string;
     /** Optional sender override. Accepts a bare email or "Name <email@example.com>" and must match a verified SenderProfile email. */
     from?: string;
-    /** Optional reply-to override. Accepts a single bare email or "Name <email@example.com>" and must use a verified sender domain owned by the organization, or the organization's own hosted receiving address while receiving is on. */
+    /** Optional reply-to override. Accepts a single bare email or "Name <email@example.com>" and must use a verified sender domain owned by the organization. */
     replyTo?: string;
     /** Final subject for rendered sends, or an optional override for saved Template sends. When omitted for a saved Template send, the Template subject is frozen onto the EmailSend. */
     subject?: string;

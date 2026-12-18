@@ -30,22 +30,26 @@ export interface ReceivedEmail {
     autoReply: boolean;
     /** The sender's Profile, when their address is one. */
     profileId: string | null;
+    /** Each Mailbox the email reached, with the address it arrived at and the address's tag. */
+    arrivals: Segmentflow.MailboxArrival[];
     replyTo: string[];
     /** The Date header, when it parses. */
     sentAt: string | null;
     /** The Message-ID header. */
     internetMessageId: string | null;
-    /** The plain text body. */
+    /** The plain text body, cut at 256,000 characters. The original message has all of it. */
     text: string | null;
-    /** The HTML body, sanitized: no scripts, event handlers, forms, frames or plugins, and links open in a new tab. Remote images are kept; show it in a sandboxed frame and block them until the reader asks. */
+    /** The HTML body, sanitized: no scripts, event handlers, forms, frames or plugins, and links open in a new tab. Remote images are kept; show it in a sandboxed frame and block them until the reader asks. Null when the email has no HTML, or its HTML is larger than 1 MB; the original message has it then. */
     html: string | null;
-    /** The message's headers, in order. */
+    /** The headers that threading and filtering use, in order: Message-ID, In-Reply-To, References, Reply-To, Auto-Submitted, Precedence and List-Id. The original message has every header. */
     headers: Segmentflow.ReceivedEmailHeader[];
     authentication: ReceivedEmail.Authentication;
     spamVerdict: Segmentflow.ReceivingVerdict;
     virusVerdict: Segmentflow.ReceivingVerdict;
-    /** The email this one answers, once reply matching ships. */
-    repliesTo: string | null;
+    /** The Message ID of the Broadcast, Newsletter issue or Journey email this email answers, if any. */
+    answeredMessageId: string | null;
+    /** The Broadcast, Newsletter issue or Journey email this one answers. Null when it answers none, or answers another email SegmentFlow.ai sent, such as a reply sent from a Mailbox. */
+    repliesTo: Segmentflow.ReceivedEmailRepliesTo | null;
     attachments: Segmentflow.ReceivedEmailAttachment[];
     /** The original message (.eml) as it arrived. */
     raw: ReceivedEmail.Raw;

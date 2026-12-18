@@ -2,12 +2,9 @@
 
 import type * as core from "../../core/index.js";
 import * as errors from "../../errors/index.js";
-import type * as Segmentflow from "../index.js";
 
 export class ConflictError extends errors.SegmentflowError {
-    public declare readonly body: Segmentflow.ErrorResponse;
-
-    constructor(body: Segmentflow.ErrorResponse, rawResponse?: core.RawResponse) {
+    constructor(body?: unknown, rawResponse?: core.RawResponse) {
         super({
             message: "ConflictError",
             statusCode: 409,

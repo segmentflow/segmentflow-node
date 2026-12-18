@@ -20,6 +20,8 @@ export interface ListReceivingRequest {
     subject?: string;
     /** Only emails linked to this Profile (sent from its email). */
     profileId?: string;
+    /** Only emails that reached this Mailbox. */
+    mailboxId?: string;
     /** Only emails received after this time (RFC 3339). */
     receivedAfter?: string;
     /** Only emails received before this time (RFC 3339). */

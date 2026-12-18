@@ -35,7 +35,7 @@ export class ReceivingClient {
     }
 
     /**
-     * Lists the organization's received emails, newest first, with cursor paging. Filter by recipient, sender, subject, time or spam.
+     * Lists the organization's received emails, newest first, with cursor paging. Filter by Mailbox, recipient, sender, subject, time or spam. Each email lists the Mailboxes it reached.
      *
      * @param {Segmentflow.emails.ListReceivingRequest} request
      * @param {ReceivingClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -62,7 +62,18 @@ export class ReceivingClient {
         request: Segmentflow.emails.ListReceivingRequest = {},
         requestOptions?: ReceivingClient.RequestOptions,
     ): Promise<core.WithRawResponse<Segmentflow.ReceivedEmailListResponse>> {
-        const { limit, cursor, spam, to, from: from_, subject, profileId, receivedAfter, receivedBefore } = request;
+        const {
+            limit,
+            cursor,
+            spam,
+            to,
+            from: from_,
+            subject,
+            profileId,
+            mailboxId,
+            receivedAfter,
+            receivedBefore,
+        } = request;
         const _queryParams: Record<string, unknown> = {
             limit,
             cursor,
@@ -71,6 +82,7 @@ export class ReceivingClient {
             from: from_,
             subject,
             profileId,
+            mailboxId,
             receivedAfter: receivedAfter != null ? receivedAfter : undefined,
             receivedBefore: receivedBefore != null ? receivedBefore : undefined,
         };

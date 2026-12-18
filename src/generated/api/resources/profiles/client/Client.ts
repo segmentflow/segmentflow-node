@@ -105,10 +105,7 @@ export class ProfilesClient {
                         _response.rawResponse,
                     );
                 case 409:
-                    throw new Segmentflow.ConflictError(
-                        _response.error.body as Segmentflow.ErrorResponse,
-                        _response.rawResponse,
-                    );
+                    throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 case 429:
                     throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 case 500:

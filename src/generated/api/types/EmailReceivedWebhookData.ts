@@ -20,12 +20,41 @@ export interface EmailReceivedWebhookData {
     autoReply: boolean;
     /** The sender's Profile, when their address is one. */
     profileId: string | null;
-    /** The Message this email answers, when Segmentflow can tell. Always null for now. */
+    /** The Message this email answers: a Broadcast, Newsletter issue or Journey email SegmentFlow.ai sent, named by its In-Reply-To or References. Null otherwise. */
     repliesTo: string | null;
+    /** Each Mailbox the email reached, with the address it arrived at and the address's tag. A Mailbox with its inbox off is listed too. */
+    mailboxes: EmailReceivedWebhookData.Mailboxes.Item[];
     attachments: EmailReceivedWebhookData.Attachments.Item[];
 }
 
 export namespace EmailReceivedWebhookData {
+    export type Mailboxes = Mailboxes.Item[];
+
+    export namespace Mailboxes {
+        export interface Item {
+            /** The Mailbox it reached. Null only when the Mailbox was deleted while the email arrived. */
+            mailbox: Item.Mailbox | null;
+            /** The address it arrived at, lowercase, such as `reply+abc123@mail.store.com`. */
+            address: string;
+            /** What followed the + in the address, as the sender wrote it, such as `abc123` in `reply+abc123@`. Null without one. Put your own token there to match a reply to what it answers. */
+            tag: string | null;
+        }
+
+        export namespace Item {
+            /**
+             * The Mailbox it reached. Null only when the Mailbox was deleted while the email arrived.
+             */
+            export interface Mailbox {
+                /** The Mailbox's id, the one `GET /api/v1/mailboxes/{id}` takes. */
+                id: string;
+                /** The part of its address before the @, such as `reply`. */
+                name: string;
+                /** The name your team sees. */
+                displayName: string;
+            }
+        }
+    }
+
     export type Attachments = Attachments.Item[];
 
     export namespace Attachments {
