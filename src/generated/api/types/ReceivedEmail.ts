@@ -46,8 +46,10 @@ export interface ReceivedEmail {
     authentication: ReceivedEmail.Authentication;
     spamVerdict: Segmentflow.ReceivingVerdict;
     virusVerdict: Segmentflow.ReceivingVerdict;
-    /** The email this one answers, once reply matching ships. */
-    repliesTo: string | null;
+    /** The Message ID of the Broadcast, Newsletter issue or Journey email this email answers, if any. */
+    answeredMessageId: string | null;
+    /** The Broadcast, Newsletter issue or Journey email this one answers. Null when it answers none, or answers another email SegmentFlow.ai sent, such as a reply sent from a Mailbox. */
+    repliesTo: Segmentflow.ReceivedEmailRepliesTo | null;
     attachments: Segmentflow.ReceivedEmailAttachment[];
     /** The original message (.eml) as it arrived. */
     raw: ReceivedEmail.Raw;

@@ -508,7 +508,11 @@ describe("emails.get and templates.getByKey", () => {
 const receivedEmailId = "018f7a35-2222-7222-8222-222222222222";
 const attachmentId = "018f7a35-3333-7333-8333-333333333333";
 
-const mailbox = { id: "018f7a35-4444-7444-8444-444444444444", name: "support", displayName: "Support" };
+const mailbox = {
+  id: "018f7a35-4444-7444-8444-444444444444",
+  name: "support",
+  displayName: "Support",
+};
 const receivedSummary = {
   arrivals: [{ mailbox, address: "support@acme.example", tag: null }],
   id: receivedEmailId,
@@ -581,7 +585,16 @@ describe("emails.receiving", () => {
         authentication: { spf: "pass", dkim: "pass", dmarc: "pass" },
         spamVerdict: "pass",
         virusVerdict: "pass",
-        repliesTo: null,
+        answeredMessageId: queuedSend.id,
+        repliesTo: {
+          messageId: queuedSend.id,
+          source: {
+            type: "journey",
+            id: "018f7a35-5555-7555-8555-555555555555",
+            newsletterId: null,
+            name: "Order follow-up",
+          },
+        },
         attachments: [
           {
             id: attachmentId,
@@ -610,6 +623,9 @@ describe("emails.receiving", () => {
     });
 
     expect(email.text).toBe("Hi, order 1042 hasn't arrived yet.");
+    expect(email.answeredMessageId).toBe(queuedSend.id);
+    expect(email.repliesTo?.messageId).toBe(email.answeredMessageId);
+    expect(email.repliesTo?.source?.type).toBe("journey");
     expect(email.authentication.dmarc).toBe("pass");
     expect(email.raw.downloadUrl).toContain("original.eml");
     const url = new URL(requestAt(fetchMock, 0).url);
@@ -732,14 +748,89 @@ describe("SDK_VERSION", () => {
   });
 });
 
-it("creates an API-only mailbox", async () => {
-  const fetchMock = createFetchMock(jsonResponse(201, { ...mailbox, inbox: false }));
+describe("mailboxes", () => {
+  const saved: Segmentflow.Mailbox = {
+    ...mailbox,
+    publicAddress: "support@example.com",
+    catchAll: false,
+    inbox: false,
+    createdAt: "2026-12-06T10:00:00.000Z",
+    updatedAt: "2026-12-06T10:00:00.000Z",
+  };
+  const base = "https://api.segmentflow.ai/api/v1/mailboxes";
+
+  it("creates an API-only mailbox and reads it back by id", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(201, saved),
+      jsonResponse(200, { data: [saved], limit: 10 }),
+      jsonResponse(200, saved),
+    );
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const input = {
+      displayName: "Support",
+      name: "support",
+      publicAddress: saved.publicAddress,
+      inbox: false,
+    };
+    const created = await client.mailboxes.create(input);
+    const page = await client.mailboxes.list();
+    const detail = await client.mailboxes.get({ id: created.id });
+
+    expect(page.data).toEqual([detail]);
+    expect(detail.inbox).toBe(false);
+    expect(requestAt(fetchMock, 0)).toMatchObject({ method: "POST", url: base, body: input });
+    expect(requestAt(fetchMock, 0).headers.get("x-api-key")).toBe("sf_test_key");
+    expect(requestAt(fetchMock, 1)).toMatchObject({ method: "GET", url: base });
+    expect(requestAt(fetchMock, 2)).toMatchObject({ method: "GET", url: `${base}/${mailbox.id}` });
+  });
+
+  it("clears a forwarding address, enables the inbox and deletes by id", async () => {
+    const { id } = saved;
+    const patch = { publicAddress: null, inbox: true };
+    const fetchMock = createFetchMock(
+      jsonResponse(200, { ...saved, ...patch }),
+      jsonResponse(200, { id, deleted: true }),
+    );
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const updated = await client.mailboxes.update({ id, ...patch });
+    expect(updated.publicAddress).toBeNull();
+    expect(updated.inbox).toBe(true);
+    expect((await client.mailboxes.delete({ id })).deleted).toBe(true);
+
+    const url = `${base}/${id}`;
+    expect(requestAt(fetchMock, 0)).toMatchObject({ method: "PATCH", url });
+    expect(requestAt(fetchMock, 0).body).toEqual(patch);
+    expect(requestAt(fetchMock, 1)).toMatchObject({ method: "DELETE", url });
+  });
+});
+
+it("enables receiving on a domain and lists email sender profiles", async () => {
+  const id = "018f7a35-6666-7666-8666-666666666666";
+  const domain = "mail.example.com";
+  const fetchMock = createFetchMock(
+    jsonResponse(200, {
+      domainId: id,
+      domain,
+      status: "pending",
+      sendingDomainVerified: true,
+      mxRecord: { type: "MX", host: domain, value: "mx.example.com", priority: 10 },
+      otherMxHosts: [],
+      requestedAt: "2026-12-06T10:00:00.000Z",
+      checkedAt: null,
+      error: null,
+    }),
+    jsonResponse(200, { data: [] }),
+  );
   const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
-  const input = { displayName: "Support", name: "support", inbox: false };
-  const result = await client.mailboxes.create(input);
-  expect(result.inbox).toBe(false);
-  const request = requestAt(fetchMock, 0);
-  expect(request.method).toBe("POST");
-  expect(new URL(request.url).pathname).toBe("/api/v1/mailboxes");
-  expect(request.body).toEqual(input);
+  const receiving = await client.domains.setReceiving({ id, enabled: true });
+  expect(receiving.mxRecord.host).toBe(domain);
+  expect(requestAt(fetchMock, 0)).toMatchObject({
+    method: "PUT",
+    url: `https://api.segmentflow.ai/api/v1/domains/${id}/receiving`,
+  });
+  expect(requestAt(fetchMock, 0).body).toEqual({ enabled: true });
+  await client.senderProfiles.list({ channel: "Email" });
+  expect(requestAt(fetchMock, 1).url).toBe(
+    "https://api.segmentflow.ai/api/v1/sender-profiles?channel=Email",
+  );
 });

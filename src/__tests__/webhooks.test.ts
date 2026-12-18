@@ -268,6 +268,7 @@ describe("answering email you receive", () => {
     );
     if (event.type !== "email.received") throw new Error("Wrong event type");
     expect(event.data.mailboxes[0]?.tag).toBe("order-1042");
+    expect(event.data.mailboxes[0]?.mailbox?.name).toBe("reply");
     const receivedEmailId = event.data.receivedEmailId;
 
     const fetchMock = vi.fn<typeof fetch>();
@@ -275,6 +276,9 @@ describe("answering email you receive", () => {
       .mockResolvedValueOnce(
         Response.json({
           id: receivedEmailId,
+          arrivals: event.data.mailboxes,
+          answeredMessageId: null,
+          repliesTo: null,
           from: event.data.from,
           subject: event.data.subject,
           text: "Where is my order?",
@@ -292,6 +296,7 @@ describe("answering email you receive", () => {
     });
 
     const email = await client.emails.receiving.get({ id: receivedEmailId });
+    expect(email.arrivals[0]?.tag).toBe("order-1042");
     await client.emails.send({
       templateKey: "support-reply",
       to: { email: email.from },

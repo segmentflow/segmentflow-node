@@ -20,7 +20,7 @@ export interface EmailReceivedWebhookData {
     autoReply: boolean;
     /** The sender's Profile, when their address is one. */
     profileId: string | null;
-    /** The Message this email answers, when Segmentflow can tell. Always null for now. */
+    /** The Message this email answers: a Broadcast, Newsletter issue or Journey email SegmentFlow.ai sent, named by its In-Reply-To or References. Null otherwise. */
     repliesTo: string | null;
     /** Each Mailbox the email reached, with the address it arrived at and the address's tag. A Mailbox with its inbox off is listed too. */
     mailboxes: EmailReceivedWebhookData.Mailboxes.Item[];

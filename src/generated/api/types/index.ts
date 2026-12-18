@@ -1,3 +1,4 @@
+export * from "./AnsweredMessageSource.js";
 export * from "./BroadcastFailedWebhookEvent.js";
 export * from "./BroadcastSentWebhookEvent.js";
 export * from "./ConflictErrorBody.js";
@@ -54,6 +55,7 @@ export * from "./ReceivedEmail.js";
 export * from "./ReceivedEmailAttachment.js";
 export * from "./ReceivedEmailHeader.js";
 export * from "./ReceivedEmailListResponse.js";
+export * from "./ReceivedEmailRepliesTo.js";
 export * from "./ReceivedEmailSummary.js";
 export * from "./ReceivingDomain.js";
 export * from "./ReceivingDomainListResponse.js";

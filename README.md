@@ -347,19 +347,57 @@ works too: `await segmentflow.webhooks.verify(body, headers)`.
   `WebhookEventOf<"email.bounced">` is one event. An event type newer than
   your SDK version still verifies: ignore types you don't handle.
 
+## Set up Mailboxes
+
+The Mailboxes methods below are on the main branch and will ship in the next
+SDK release after 0.7.0.
+
+Use a verified Sending Domain you own. On a domain dedicated to receiving
+email, call `domains.setReceiving({ id, enabled: true })`
+and add the returned `mxRecord` in DNS. Then call
+`domains.verifyReceiving({ id })` to check it. Changing MX records can
+redirect all mail for a domain. If you already use a mail provider, see the
+[forwarding guide](https://segmentflow.ai/docs/receiving#forward-an-address-you-already-have).
+
+Create a mailbox once. It works on every receiving domain in your organization.
+Only addresses that match a mailbox receive mail. Set `inbox: false` for a
+mailbox your app reads through the API and webhooks. It stays out of the
+dashboard inbox.
+
+```ts
+const mailbox = await segmentflow.mailboxes.create({
+  name: "reply",
+  displayName: "Order replies",
+  inbox: false,
+});
+```
+
+Use `mailboxes.list` and `mailboxes.get` to read mailboxes, `mailboxes.update`
+to change one, and `mailboxes.delete` to remove one while keeping saved mail.
+Use `domains` to manage sending domains and `senderProfiles` for sender
+profiles. API keys need the matching read or write scope for each resource
+(`mailboxes`, `domains`, or `sender-profiles`). For example, creating a mailbox
+requires `mailboxes:write` and a key created by an owner or admin.
+
 ## Read email you receive
 
-Email sent to your store's receiving addresses (your Hosted Receiving Domain,
-or a Sending Domain with receiving turned on) is kept for 30 days. Listen for
-the `email.received` webhook, or list what arrived:
+Saved mail has no automatic expiry. Listen for the `email.received` webhook or
+filter incoming mail by mailbox ID. For mail sent to `reply+Order42@mail.example.com`,
+the tag is `Order42`. The webhook includes each arrival in `event.data.mailboxes`.
+The API returns the same details in `arrivals`. An arrival's `mailbox` can be
+`null` after deletion.
 
 ```ts
 const page = await segmentflow.emails.receiving.list({
-  to: "support@your-store.example",
+  mailboxId: mailbox.id,
   limit: 20,
 });
 for (const email of page.data) {
-  console.log(email.from, email.subject, email.snippet);
+  for (const arrival of email.arrivals) {
+    if (arrival.mailbox?.id === mailbox.id) {
+      console.log(email.id, arrival.address, arrival.tag);
+    }
+  }
 }
 // Pass page.nextCursor as cursor for the next page; null means no more.
 // Pass spam: "exclude" to leave out spam, or spam: "only" to see just spam.
@@ -378,6 +416,13 @@ console.log(email.text ?? email.html);
 // email.raw.downloadUrl: the original message (.eml), for 15 minutes
 ```
 
+When upgrading from 0.7.0, use `email.answeredMessageId` for the ID of the
+message this email answers. `email.repliesTo` now returns a structured match or
+`null`. Its optional `source` identifies the broadcast, newsletter issue, or
+journey. On the webhook, `event.data.repliesTo` remains an optional message ID.
+Receiving domains no longer have a `kind` field. Use `domain` and `status`.
+The API also retired the `RECEIVING_NOT_AVAILABLE` error code.
+
 Download attachments through short-lived links (15 minutes); ask again for a
 fresh link:
 
@@ -391,7 +436,7 @@ for (const attachment of attachments) {
 }
 ```
 
-`emails.receiving.delete({ id })` deletes an email and its files now, and
+`emails.receiving.delete({ id })` deletes a received email and its files, and
 `emails.receiving.domains.list()` shows the domains you receive at and whether
 each one is receiving. Received email is personal data: the API key needs the
 `received-emails:read` scope, and `received-emails:write` to delete.
