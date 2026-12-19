@@ -402,7 +402,7 @@ export class MailboxesClient {
     }
 
     /**
-     * Renames a Mailbox, or changes its name, public address, catch-all mark or inbox switch. Fields left out stay as they are. Restricted to organization owners and admins: an API key needs a creator who is one.
+     * Renames a Mailbox, or changes its name, public address, catch-all mark, inbox switch or Reply Design (`replyTemplateId`: an active Support Reply Template of the organization, or null for Plain). Fields left out stay as they are. Restricted to organization owners and admins: an API key needs a creator who is one.
      *
      * @param {Segmentflow.UpdateMailboxesRequest} request
      * @param {MailboxesClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -412,6 +412,7 @@ export class MailboxesClient {
      * @throws {@link Segmentflow.ForbiddenError}
      * @throws {@link Segmentflow.NotFoundError}
      * @throws {@link Segmentflow.ConflictError}
+     * @throws {@link Segmentflow.UnprocessableEntityError}
      * @throws {@link Segmentflow.TooManyRequestsError}
      * @throws {@link Segmentflow.InternalServerError}
      * @throws {@link errors.SegmentflowError}
@@ -487,6 +488,11 @@ export class MailboxesClient {
                     );
                 case 409:
                     throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                case 422:
+                    throw new Segmentflow.UnprocessableEntityError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
                 case 429:
                     throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 case 500:

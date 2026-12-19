@@ -6,6 +6,7 @@ export const ListTemplatesRequestPurpose = {
     Promotional: "Promotional",
     Transactional: "Transactional",
     LeadMagnetDelivery: "LeadMagnetDelivery",
+    SupportReply: "SupportReply",
 } as const;
 export type ListTemplatesRequestPurpose =
     (typeof ListTemplatesRequestPurpose)[keyof typeof ListTemplatesRequestPurpose];

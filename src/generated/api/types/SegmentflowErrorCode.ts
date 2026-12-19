@@ -91,6 +91,7 @@ export const SegmentflowErrorCode = {
     MailboxLimitReached: "MAILBOX_LIMIT_REACHED",
     MailboxNameTaken: "MAILBOX_NAME_TAKEN",
     MailboxCatchAllTaken: "MAILBOX_CATCH_ALL_TAKEN",
+    MailboxReplyTemplateInvalid: "MAILBOX_REPLY_TEMPLATE_INVALID",
     MailboxNoPublicAddress: "MAILBOX_NO_PUBLIC_ADDRESS",
     MailboxNoReceivingDomain: "MAILBOX_NO_RECEIVING_DOMAIN",
     WebhookEndpointUrlInvalid: "WEBHOOK_ENDPOINT_URL_INVALID",

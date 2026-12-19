@@ -754,6 +754,7 @@ describe("mailboxes", () => {
     publicAddress: "support@example.com",
     catchAll: false,
     inbox: false,
+    replyTemplateId: null,
     createdAt: "2026-12-06T10:00:00.000Z",
     updatedAt: "2026-12-06T10:00:00.000Z",
   };
@@ -801,6 +802,23 @@ describe("mailboxes", () => {
     expect(requestAt(fetchMock, 0)).toMatchObject({ method: "PATCH", url });
     expect(requestAt(fetchMock, 0).body).toEqual(patch);
     expect(requestAt(fetchMock, 1)).toMatchObject({ method: "DELETE", url });
+  });
+
+  it("sets a Reply Design and goes back to Plain", async () => {
+    const { id } = saved;
+    const replyTemplateId = "018f7a35-7777-7777-8777-777777777777";
+    const fetchMock = createFetchMock(
+      jsonResponse(200, { ...saved, replyTemplateId }),
+      jsonResponse(200, saved),
+    );
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    expect((await client.mailboxes.update({ id, replyTemplateId })).replyTemplateId).toBe(
+      replyTemplateId,
+    );
+    expect((await client.mailboxes.update({ id, replyTemplateId: null })).replyTemplateId).toBeNull();
+
+    expect(requestAt(fetchMock, 0).body).toEqual({ replyTemplateId });
+    expect(requestAt(fetchMock, 1).body).toEqual({ replyTemplateId: null });
   });
 });
 

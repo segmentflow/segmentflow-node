@@ -35,6 +35,7 @@ export namespace GetTemplatesResponse {
         Promotional: "Promotional",
         Transactional: "Transactional",
         LeadMagnetDelivery: "LeadMagnetDelivery",
+        SupportReply: "SupportReply",
     } as const;
     export type Purpose = (typeof Purpose)[keyof typeof Purpose];
 
@@ -77,6 +78,7 @@ export namespace GetTemplatesResponse {
             Promotional: "Promotional",
             Transactional: "Transactional",
             LeadMagnetDelivery: "LeadMagnetDelivery",
+            SupportReply: "SupportReply",
         } as const;
         export type Purpose = (typeof Purpose)[keyof typeof Purpose];
         export const AuthoringMode = {
