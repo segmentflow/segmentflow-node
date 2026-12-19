@@ -15,7 +15,7 @@ checkout), whose `segmentflow-sdks` skill covers the full workflow.
   `pnpm update-spec ~/git-projects/segmentflow-ai`. Regenerating on a clean
   tree must produce no diff.
 - **Generate locally only.** Fern's open-source generator in Docker, pinned in
-  `fern/generators.yml` (CLI `5.230.4`, generator `3.109.3`). No Fern account,
+  `fern/generators.yml` (CLI `5.254.0`, generator `3.111.0`). No Fern account,
   no hosted generation or dashboard, no `sdk-config.yml` migration.
 - **Keep the Python SDK in step.** `fern/openapi-overrides.yml` and
   `fern/openapi-overlay.yml` are identical in both repositories; change them

@@ -19,7 +19,7 @@ groups:
   typescript:
     generators:
       - name: fernapi/fern-typescript-sdk
-        version: 3.109.3
+        version: 3.111.0
         output:
           location: local-file-system
           path: ../src/generated

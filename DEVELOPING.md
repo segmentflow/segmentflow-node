@@ -84,7 +84,7 @@ waiting for the keychain. Pull the image once without it, then generate again:
 
 ```bash
 mkdir -p /tmp/fern-docker && echo '{}' > /tmp/fern-docker/config.json
-DOCKER_CONFIG=/tmp/fern-docker docker pull fernapi/fern-typescript-sdk:3.109.3
+DOCKER_CONFIG=/tmp/fern-docker docker pull fernapi/fern-typescript-sdk:3.111.0
 ```
 
 Fern's Python generator turns a property typed only as `null` into invalid
