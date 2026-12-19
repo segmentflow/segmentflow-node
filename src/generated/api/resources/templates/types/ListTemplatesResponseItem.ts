@@ -38,6 +38,7 @@ export namespace ListTemplatesResponseItem {
         Promotional: "Promotional",
         Transactional: "Transactional",
         LeadMagnetDelivery: "LeadMagnetDelivery",
+        SupportReply: "SupportReply",
     } as const;
     export type Purpose = (typeof Purpose)[keyof typeof Purpose];
     export const EmailContentsType = {
