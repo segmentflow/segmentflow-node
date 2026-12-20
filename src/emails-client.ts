@@ -4,6 +4,9 @@ import type * as core from "./generated/core/index";
 import { renderJsxEmail, type JsxEmailElement } from "./jsx-email";
 import { renderReactEmail, type ReactEmailElement } from "./react-email";
 
+type GenerateRequest = Segmentflow.GenerateEmailsRequest;
+type GenerateResponse = Segmentflow.GenerateEmailsResponse;
+type Selection = Exclude<GenerateResponse, { status: "created" }>;
 type SendRequest = Segmentflow.SendEmailsRequest;
 type SendOptions = GeneratedEmailsClient.IdempotentRequestOptions;
 type SendResponse = core.HttpResponsePromise<Segmentflow.SendEmailsResponse>;
@@ -30,6 +33,31 @@ export type SendReactEmailRequest = Omit<SendJsxEmailRequest, "jsxEmail"> & {
  * (for example `order-1042-receipt`) to stay safe across process restarts too.
  */
 export class EmailsClient extends GeneratedEmailsClient {
+  /** Select a saved Template by default, or explicitly create a one-credit preview. */
+  public override generate(
+    request: GenerateRequest & { mode: "create" },
+    requestOptions?: SendOptions,
+  ): core.HttpResponsePromise<Segmentflow.GenerateEmailsResponse.Created>;
+  public override generate(
+    request: GenerateRequest & { mode?: "select" },
+    requestOptions?: GeneratedEmailsClient.RequestOptions,
+  ): core.HttpResponsePromise<Selection>;
+  public override generate(
+    request: GenerateRequest,
+    requestOptions?: SendOptions,
+  ): core.HttpResponsePromise<GenerateResponse>;
+  public override generate(
+    request: GenerateRequest,
+    requestOptions?: SendOptions,
+  ): core.HttpResponsePromise<GenerateResponse> {
+    if (request.mode !== "create") return super.generate(request, requestOptions);
+    return super.generate(request, {
+      ...requestOptions,
+      timeoutInSeconds: requestOptions?.timeoutInSeconds ?? this._options.timeoutInSeconds ?? 150,
+      idempotencyKey: requestOptions?.idempotencyKey ?? crypto.randomUUID(),
+    });
+  }
+
   public override send(
     request: SendRequest = {},
     requestOptions?: SendOptions,

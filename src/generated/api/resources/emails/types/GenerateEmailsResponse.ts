@@ -4,11 +4,20 @@ import type * as Segmentflow from "../../../index.js";
 
 export type GenerateEmailsResponse =
     | Segmentflow.GenerateEmailsResponse.NoMatch
+    | Segmentflow.GenerateEmailsResponse.Created
     | Segmentflow.GenerateEmailsResponse.Matched;
 
 export namespace GenerateEmailsResponse {
     export interface NoMatch {
         status: "no_match";
+    }
+
+    export interface Created {
+        status: "created";
+        subject: string;
+        preheader: string;
+        html: string;
+        text: string;
     }
 
     export interface Matched {

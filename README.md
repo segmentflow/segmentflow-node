@@ -124,14 +124,61 @@ if (preview.status === "matched") {
 ```
 
 `emails.generate` requires `profiles:read`, `brand-kit:read` and `templates:read`.
-It selects an existing Template and renders the saved copy and design with
-Profile values. A match includes the subject, preheader, HTML and text.
+By default it selects a saved Template for free and renders it with Profile
+values. A match includes the subject, preheader, HTML and text.
 If nothing fits, the status is `no_match`. Previewing sends nothing.
 
 To clear one value, pass `{ type: "remove", propertyName: "recommendedService" }` in `changes`. Deleting a
 whole Profile has different consequences. `profiles.delete({ profileId, mode: "remove" })`
 allows a future signup, preserving existing unsubscribes. The default mode
 `erase` permanently blocks the email address.
+
+## Create and review a new email
+
+Explicit `create` mode works without a saved Template. Add
+`email-generation:write` to the read permissions above. Each successful
+creation costs one AI Credit. Keep personal details out of the brief.
+Segmentflow fills in Profile values when rendering the preview. The optional
+booking link must be a real public HTTPS URL without credentials.
+
+```ts
+const draft = await segmentflow.emails.generate(
+  {
+    brandKitId: brandId,
+    profileId,
+    context: "Invite the customer to book tire replacement.",
+    mode: "create",
+    actionUrl: bookingUrl,
+  },
+  { idempotencyKey: "visit-42-preview-1" },
+);
+console.log(draft.subject, draft.preheader, draft.text);
+```
+
+A `created` result has no Template ID. Generation never saves a Template or
+sends email. The SDK creates a key automatically for each call and reuses it
+on retries. To retry across calls, pass the same key with identical input.
+Use a fresh key for a new draft. A reused key with different input returns
+a conflict. A 403 response can mean a missing permission
+(`API_KEY_SCOPE_INSUFFICIENT`) or insufficient credits
+(`AI_ALLOWANCE_EXHAUSTED`). Errors never switch modes.
+
+After approval, send the reviewed content separately with `emails:write`,
+a verified sender, a marketing Subscription Group and a distinct send key.
+
+```ts
+await segmentflow.emails.send(
+  {
+    profileId,
+    senderProfileId,
+    subscriptionGroupId,
+    purpose: "marketing",
+    subject: draft.subject,
+    content: { type: "rendered", renderer: "jsx-email", html: draft.html, text: draft.text },
+  },
+  { idempotencyKey: "visit-42-send" },
+);
+```
 
 ## Send a jsx-email component
 

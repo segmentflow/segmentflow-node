@@ -13,11 +13,14 @@ export interface GenerateEmailsRequest {
     profileId: string;
     context: string;
     mode?: GenerateEmailsRequest.Mode;
+    /** Optional HTTPS link for the call to action in create mode. */
+    actionUrl?: string;
 }
 
 export namespace GenerateEmailsRequest {
     export const Mode = {
         Select: "select",
+        Create: "create",
     } as const;
     export type Mode = (typeof Mode)[keyof typeof Mode];
 }

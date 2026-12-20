@@ -35,15 +35,16 @@ export class EmailsClient {
     }
 
     /**
-     * Select a Template from this Brand Kit using a short description of the situation. Render it with the saved Profile without rewriting or sending an email.
+     * Select a saved Template for free (default), or explicitly create one email for one AI Credit with email-generation:write and an Idempotency-Key. Both modes preview with the saved Profile. Neither sends email. Keep personal details out of context.
      *
      * @param {Segmentflow.GenerateEmailsRequest} request
-     * @param {EmailsClient.RequestOptions} requestOptions - Request-specific configuration.
+     * @param {EmailsClient.IdempotentRequestOptions} requestOptions - Request-specific configuration.
      *
      * @throws {@link Segmentflow.BadRequestError}
      * @throws {@link Segmentflow.UnauthorizedError}
      * @throws {@link Segmentflow.ForbiddenError}
      * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.ConflictError}
      * @throws {@link Segmentflow.TooManyRequestsError}
      * @throws {@link Segmentflow.InternalServerError}
      * @throws {@link errors.SegmentflowError}
@@ -58,19 +59,20 @@ export class EmailsClient {
      */
     public generate(
         request: Segmentflow.GenerateEmailsRequest,
-        requestOptions?: EmailsClient.RequestOptions,
+        requestOptions?: EmailsClient.IdempotentRequestOptions,
     ): core.HttpResponsePromise<Segmentflow.GenerateEmailsResponse> {
         return core.HttpResponsePromise.fromPromise(this.__generate(request, requestOptions));
     }
 
     private async __generate(
         request: Segmentflow.GenerateEmailsRequest,
-        requestOptions?: EmailsClient.RequestOptions,
+        requestOptions?: EmailsClient.IdempotentRequestOptions,
     ): Promise<core.WithRawResponse<Segmentflow.GenerateEmailsResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
         const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
             _authRequest.headers,
             this._options?.headers,
+            mergeOnlyDefinedHeaders({ "Idempotency-Key": requestOptions?.idempotencyKey }),
             requestOptions?.headers,
         );
         const _response = await core.fetcher({
@@ -118,6 +120,8 @@ export class EmailsClient {
                         _response.error.body as Segmentflow.ErrorResponse,
                         _response.rawResponse,
                     );
+                case 409:
+                    throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 case 429:
                     throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 case 500:
