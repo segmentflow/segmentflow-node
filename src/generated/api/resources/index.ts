@@ -1,3 +1,6 @@
+export * from "./brandKits/client/requests/index.js";
+export * as brandKits from "./brandKits/index.js";
+export * from "./brandKits/types/index.js";
 export * from "./domains/client/requests/index.js";
 export * as domains from "./domains/index.js";
 export * from "./domains/types/index.js";

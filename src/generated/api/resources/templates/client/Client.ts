@@ -132,6 +132,103 @@ export class TemplatesClient {
     }
 
     /**
+     * @param {Segmentflow.CreateTemplatesRequest} request
+     * @param {TemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.ConflictError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.templates.create({
+     *         name: "name",
+     *         type: "type"
+     *     })
+     */
+    public create(
+        request: Segmentflow.CreateTemplatesRequest,
+        requestOptions?: TemplatesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.CreateTemplatesResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__create(request, requestOptions));
+    }
+
+    private async __create(
+        request: Segmentflow.CreateTemplatesRequest,
+        requestOptions?: TemplatesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.CreateTemplatesResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                "api/v1/templates",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.CreateTemplatesResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/api/v1/templates");
+    }
+
+    /**
      * @param {Segmentflow.GetByKeyTemplatesRequest} request
      * @param {TemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
      *
@@ -433,5 +530,224 @@ export class TemplatesClient {
         }
 
         return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/templates/{id}");
+    }
+
+    /**
+     * Saves the template under the revision rule: send the `expectedRevision` the save started from and a `saveId`. Any change, a rename included, moves the revision; the answer carries the new `revision`. A save from an older revision writes nothing and is refused with 409 `STALE_REVISION`, naming the revision that is current, the save id that made it, when and who.
+     *
+     * @param {Segmentflow.UpdateTemplatesRequest} request
+     * @param {TemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.ConflictError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.templates.update({
+     *         id: "id",
+     *         expectedRevision: 3,
+     *         saveId: "01936f4e-8c2a-7b3d-9e1f-2a3b4c5d6e7f"
+     *     })
+     */
+    public update(
+        request: Segmentflow.UpdateTemplatesRequest,
+        requestOptions?: TemplatesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.UpdateTemplatesResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__update(request, requestOptions));
+    }
+
+    private async __update(
+        request: Segmentflow.UpdateTemplatesRequest,
+        requestOptions?: TemplatesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.UpdateTemplatesResponse>> {
+        const { id, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/templates/${core.url.encodePathParam(id, errors.SegmentflowError)}`,
+            ),
+            method: "PUT",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.UpdateTemplatesResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "PUT", "/api/v1/templates/{id}");
+    }
+
+    /**
+     * Deletes the template. A template in a Template group leaves the group: when it is the group's fallback language, `nextFallbackLocale` or the first remaining language becomes the fallback, and when it is the group's last template the group is deleted too, unless a Journey, a Broadcast or sent emails use the group (409 `TEMPLATE_GROUP_IN_USE`). A template a Journey, Broadcast, Newsletter or campaign draft uses, the Calendar Template, or one emails were sent with is refused with 409 `TEMPLATE_IN_USE`; the message names what uses it. Archive it instead.
+     *
+     * @param {Segmentflow.DeleteTemplatesRequest} request
+     * @param {TemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.ConflictError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.templates.delete({
+     *         id: "id"
+     *     })
+     */
+    public delete(
+        request: Segmentflow.DeleteTemplatesRequest,
+        requestOptions?: TemplatesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.DeleteTemplatesResponse | null> {
+        return core.HttpResponsePromise.fromPromise(this.__delete(request, requestOptions));
+    }
+
+    private async __delete(
+        request: Segmentflow.DeleteTemplatesRequest,
+        requestOptions?: TemplatesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.DeleteTemplatesResponse | null>> {
+        const { id, nextFallbackLocale } = request;
+        const _queryParams: Record<string, unknown> = {
+            nextFallbackLocale,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/templates/${core.url.encodePathParam(id, errors.SegmentflowError)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Segmentflow.DeleteTemplatesResponse | null,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 409:
+                    throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "DELETE", "/api/v1/templates/{id}");
     }
 }

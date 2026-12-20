@@ -852,3 +852,213 @@ it("enables receiving on a domain and lists email sender profiles", async () => 
     "https://api.segmentflow.ai/api/v1/sender-profiles?channel=Email",
   );
 });
+
+describe("Brand Kits, editable Templates and Profile Properties", () => {
+  const base = "https://api.segmentflow.ai/api/v1";
+  const brandId = "018f7a35-3333-7333-8333-333333333333";
+  const profileId = "018f7a35-4444-7444-8444-444444444444";
+  const saveId = "018f7a35-5555-7555-8555-555555555555";
+
+  it("extracts into the selected kit and polls without starting another extraction", async () => {
+    const primary = "018f7a35-6666-7666-8666-666666666666";
+    const websiteUrl = "https://service.example";
+    const fetchMock = createFetchMock(
+      jsonResponse(201, { success: true, brandId }),
+      jsonResponse(200, { brandKits: [{ id: primary }, { id: brandId }] }),
+      jsonResponse(202, { success: true, brandId, workflowId: "extract" }),
+      jsonResponse(200, { isFailed: false, isComplete: false }),
+      jsonResponse(200, { isFailed: true, error: "Website unavailable" }),
+    );
+    const { brandKits } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const kit = await brandKits.create({ name: "Service" });
+    expect(kit.brandId).toBe(brandId);
+    expect((await brandKits.list()).brandKits).toHaveLength(2);
+    await brandKits.extract({ brandId, websiteUrl });
+    expect((await brandKits.extractionProgress({ brandId })).isComplete).toBe(false);
+    expect((await brandKits.extractionProgress({ brandId })).error).toBe("Website unavailable");
+
+    const url = `${base}/brand-kit`;
+    expect(requestAt(fetchMock, 0)).toMatchObject({ method: "POST", url, body: { name: "Service" } });
+    expect(requestAt(fetchMock, 1)).toMatchObject({ method: "GET", url });
+    expect(requestAt(fetchMock, 2)).toMatchObject({ method: "POST", url: `${url}/${brandId}/extract` });
+    expect(requestAt(fetchMock, 2).body).toEqual({ websiteUrl });
+    for (const index of [3, 4]) {
+      expect(requestAt(fetchMock, index)).toMatchObject({
+        method: "GET",
+        url: `${url}/${brandId}/extraction-progress`,
+      });
+    }
+  });
+
+  it("reads, revises, renames and deletes a kit and reports stale saves", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(200, { brandKit: { name: "Acme" }, brandMeta: { revision: 1 } }),
+      jsonResponse(200, { brandMeta: { revision: 2 } }),
+      jsonResponse(409, { code: "STALE_REVISION" }),
+      jsonResponse(200, { name: "Acme East" }),
+      jsonResponse(200, { templatesReassigned: 2 }),
+    );
+    const { brandKits } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const saved = await brandKits.get({ brandId });
+    expect(saved.brandMeta?.revision).toBe(1);
+    const edit = { saveId, expectedRevision: 1, brandKit: { ...saved.brandKit, tagline: "Hello" } };
+    expect((await brandKits.update({ brandId, ...edit })).brandMeta?.revision).toBe(2);
+    await expect(brandKits.update({ brandId, ...edit })).rejects.toBeInstanceOf(Segmentflow.ConflictError);
+    await brandKits.rename({ brandId, name: "Acme East" });
+    expect((await brandKits.delete({ brandId })).templatesReassigned).toBe(2);
+
+    const url = `${base}/brand-kit/${brandId}`;
+    expect(requestAt(fetchMock, 0)).toMatchObject({ method: "GET", url });
+    expect(requestAt(fetchMock, 1)).toMatchObject({ method: "PUT", url });
+    expect(requestAt(fetchMock, 1).body).toEqual(edit);
+    expect(requestAt(fetchMock, 3)).toMatchObject({ method: "PATCH", url, body: { name: "Acme East" } });
+    expect(requestAt(fetchMock, 4)).toMatchObject({ method: "DELETE", url });
+  });
+
+  it("saves an editable Template by revision and preserves the Profile field and kit", async () => {
+    const id = "018f7a35-1111-7111-8111-111111111111";
+    const input = { type: "Email", name: "Reminder", key: "reminder", brandKitId: brandId };
+    const definition = {
+      type: "Email",
+      purpose: "Promotional",
+      codeFormat: "json",
+      emailContentsType: "Code",
+      body: { specVersion: "email-spec.v4", root: "frame", elements: {} },
+      defaultBody: {
+        type: "doc",
+        content: [
+          { type: "personalization", attrs: { usage: { $personalization: {
+            source: "profile", ref: "/profile/properties/vehicleModel", fallback: "your car",
+          } } } },
+        ],
+      },
+    } satisfies Segmentflow.CreateTemplatesRequest.Definition;
+    const saved = { id, ...input, definition, contentRevision: 1 };
+    const updated = { ...saved, name: "Service reminder", contentRevision: 2 };
+    const fetchMock = createFetchMock(
+      jsonResponse(200, saved),
+      jsonResponse(200, saved),
+      jsonResponse(200, updated),
+      jsonResponse(200, updated),
+      jsonResponse(409, { code: "STALE_REVISION" }),
+      jsonResponse(409, { code: "TEMPLATE_IN_USE" }),
+      new Response(null, { status: 204 }),
+    );
+    const { templates } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const created = await templates.create({ ...input, definition });
+    expect(created.id).toBe(id);
+    const original = await templates.getByKey({ templateKey: input.key });
+    const edit = { saveId, expectedRevision: original.contentRevision, name: updated.name };
+    await templates.update({ id, ...edit });
+    expect(await templates.get({ id })).toEqual(updated);
+    await expect(templates.update({ id, ...edit })).rejects.toBeInstanceOf(Segmentflow.ConflictError);
+    await expect(templates.delete({ id })).rejects.toBeInstanceOf(Segmentflow.ConflictError);
+    await templates.delete({ id });
+
+    const url = `${base}/templates/${id}`;
+    expect(requestAt(fetchMock, 0)).toMatchObject({
+      method: "POST", url: `${base}/templates`, body: { ...input, definition },
+    });
+    expect(requestAt(fetchMock, 2)).toMatchObject({ method: "PUT", url });
+    expect(requestAt(fetchMock, 2).body).toEqual(edit);
+    expect(requestAt(fetchMock, 6)).toMatchObject({ method: "DELETE", url });
+  });
+
+  it("lists, updates and removes a Profile with an explicit delete mode", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(200, { profiles: [{ id: profileId }], profileCount: 1 }),
+      jsonResponse(200, { id: profileId, country: "EE", language: "et" }),
+      new Response(null, { status: 204 }),
+    );
+    const { profiles } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const filters = { profileIds: [profileId], limit: 1 };
+    const edit = { country: "EE", language: "et" };
+    expect((await profiles.list(filters)).profiles[0].id).toBe(profileId);
+    expect((await profiles.update({ profileId, ...edit })).country).toBe("EE");
+    await profiles.delete({ profileId, mode: "remove" });
+
+    const url = `${base}/profiles/${profileId}`;
+    expect(requestAt(fetchMock, 0)).toMatchObject({ method: "POST", url: `${base}/profiles`, body: filters });
+    expect(requestAt(fetchMock, 1)).toMatchObject({ method: "PATCH", url });
+    expect(requestAt(fetchMock, 1).body).toEqual(edit);
+    expect(requestAt(fetchMock, 2)).toMatchObject({ method: "DELETE", url: `${url}?mode=remove` });
+  });
+
+  it("creates, reads, changes and removes property values and surfaces protected fields", async () => {
+    const changes: Segmentflow.EditPropertiesProfilesRequestChangesItem[] = [
+      { type: "set", propertyName: "vehicleModel", value: "RAV4", createProperty: true },
+      { type: "set", propertyName: "recommendedService", value: "Tires" },
+    ];
+    const edits: Segmentflow.EditPropertiesProfilesRequestChangesItem[] = [
+      { type: "set", propertyName: "vehicleModel", value: "Camry" },
+      { type: "remove", propertyName: "recommendedService" },
+    ];
+    const profile = { id: profileId, properties: { vehicleModel: { value: "RAV4" }, recommendedService: { value: "Tires" } } };
+    const fetchMock = createFetchMock(
+      jsonResponse(200, profile),
+      jsonResponse(200, profile),
+      jsonResponse(200, { id: profileId, properties: { vehicleModel: { value: "Camry" } } }),
+      jsonResponse(400, { error: { code: "INVALID_PROPERTY" } }),
+    );
+    const { profiles } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    await profiles.editProperties({ profileId, changes });
+    expect((await profiles.get({ profileId })).properties).toEqual(profile.properties);
+    const result = await profiles.editProperties({ profileId, changes: edits });
+    expect(result.properties.vehicleModel.value).toBe("Camry");
+    expect(result.properties.recommendedService).toBeUndefined();
+    await expect(profiles.editProperties({
+      profileId, changes: [{ type: "remove", propertyName: "email" }],
+    })).rejects.toBeInstanceOf(Segmentflow.BadRequestError);
+
+    const url = `${base}/profiles/${profileId}`;
+    expect(requestAt(fetchMock, 0)).toMatchObject({ method: "PATCH", url: `${url}/properties` });
+    expect(requestAt(fetchMock, 0).body).toEqual({ changes });
+    expect(requestAt(fetchMock, 1)).toMatchObject({ method: "GET", url });
+    expect(requestAt(fetchMock, 2).body).toEqual({ changes: edits });
+  });
+});
+
+describe("emails.generate", () => {
+  const input = {
+    brandKitId: "018f7a35-3333-7333-8333-333333333333",
+    profileId: "018f7a35-4444-7444-8444-444444444444",
+    context: "Customer declined tire replacement.",
+  };
+
+  it("returns a selected Template preview or no match without sending", async () => {
+    const preview = {
+      status: "matched",
+      templateId: "018f7a35-1111-7111-8111-111111111111",
+      templateKey: "service-reminder",
+      subject: "Your service visit",
+      preheader: "A note about your car",
+      html: "<p>Hi Ada</p>",
+      text: "Hi Ada",
+    };
+    const fetchMock = createFetchMock(
+      jsonResponse(200, preview),
+      jsonResponse(200, { status: "no_match" }),
+    );
+    const { emails } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const result = await emails.generate(input);
+    expect(result).toEqual(preview);
+    if (result.status === "matched") expect(result.templateKey).toBe("service-reminder");
+    const unrelated = { ...input, mode: "select", context: "Opening times" } as const;
+    expect(await emails.generate(unrelated)).toEqual({ status: "no_match" });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    for (const [i, request] of [input, unrelated].entries()) {
+      const actual = requestAt(fetchMock, i);
+      expect(actual.url).toBe("https://api.segmentflow.ai/api/v1/emails/generate");
+      expect(actual.method).toBe("POST");
+      expect(actual.headers.get("x-api-key")).toBe("sf_test_key");
+      expect(actual.body).toEqual(request);
+    }
+  });
+
+  it("distinguishes an inaccessible Profile or kit from no matching Template", async () => {
+    const fetchMock = createFetchMock(jsonResponse(404, { error: { code: "NOT_FOUND" } }));
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    await expect(client.emails.generate(input)).rejects.toBeInstanceOf(Segmentflow.NotFoundError);
+  });
+});

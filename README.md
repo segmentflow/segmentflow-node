@@ -18,10 +18,10 @@ email as your Organization, so it must never reach a browser.
 2. Create an API Key (Settings → API Keys → Create API Key) with purpose
    **Unified API** and store it as `SEGMENTFLOW_API_KEY`. Only Organization
    owners and admins can create keys. Give it the scopes for what you call:
-   `emails:write` and `emails:read` for `emails.*`, `templates:read` for
-   reading `templates.*`, `templates:write` for uploading templates,
-   `forms:write` for `forms.submit`, `profiles:write` for `profiles.upsert`
-   and `profiles.batchUpsert`.
+   `emails:write` and `emails:read` for sending and reading email, `templates:read` for
+   reading Templates, `templates:write` for edits and uploads,
+   `forms:write` for `forms.submit`, and the matching read and write scopes
+   for `profiles` and `brand-kit`.
 
 ```ts
 import { SegmentflowClient } from "@segmentflow/node";
@@ -53,6 +53,81 @@ const sent = await segmentflow.emails.send(
 Sending Domain; pass `senderProfileId` instead if you prefer. Segmentflow
 doesn't fall back to a sender saved on the Template, so a send with neither
 fails with a `400`.
+
+## Manage Brand Kits and editable Templates
+
+Create a kit once. Save the returned ID and target it explicitly when you
+extract branding from a website. Poll progress without starting another
+extraction.
+
+```ts
+const { brandId } = await segmentflow.brandKits.create({ name: "Acme" });
+if (!brandId) throw new Error("Brand Kit creation failed");
+await segmentflow.brandKits.extract({ brandId, websiteUrl: "https://acme.example" });
+const progress = await segmentflow.brandKits.extractionProgress({ brandId });
+if (progress.isFailed) throw new Error(progress.error);
+```
+
+Use `brandKits.list`, `get`, `rename`, `update` and `delete` to manage kits.
+For a full update, pass the edited `brandKit`, `brandId`, a fresh `saveId`
+and the last `brandMeta.revision` as `expectedRevision`.
+
+Once extraction completes, create a Template and edit it in the dashboard
+or supply an editable `definition` through the SDK.
+
+```ts
+await segmentflow.templates.create({
+  name: "Reminder", type: "Email", purpose: "Promotional",
+  brandKitId: brandId, key: "service-reminder",
+});
+const saved = await segmentflow.templates.getByKey({ templateKey: "service-reminder" });
+await segmentflow.templates.update({
+  id: saved.id,
+  name: "Service reminder",
+  expectedRevision: saved.contentRevision,
+  saveId: crypto.randomUUID(),
+});
+```
+
+Reload before retrying a stale edit. `templates.delete({ id })` fails with
+a conflict if the Template is still in use.
+
+## Edit a Profile and preview a matching Template
+
+Read a Profile and its properties with `profiles.get({ profileId })`. Use
+`profiles.list` to search, `profiles.update` to set country or language and
+`profiles.editProperties` for stored property values. Supply
+`createProperty: true` only when a missing property should be created.
+These are manual edits that later syncs and imports leave in place.
+
+```ts
+await segmentflow.profiles.editProperties({
+  profileId,
+  changes: [
+    { type: "set", propertyName: "vehicleModel", value: "RAV4", createProperty: true },
+    { type: "set", propertyName: "recommendedService", value: "Tires", createProperty: true },
+  ],
+});
+
+const preview = await segmentflow.emails.generate({
+  profileId,
+  brandKitId: brandId,
+  context: "Customer declined tire replacement.",
+});
+if (preview.status === "matched") {
+  console.log(preview.templateId, preview.subject);
+}
+```
+
+`emails.generate` requires `profiles:read`, `brand-kit:read` and `templates:read`.
+It selects an existing Template and renders the saved copy and design with
+Profile values. A match includes the subject, preheader, HTML and text.
+If nothing fits, the status is `no_match`. Previewing sends nothing.
+
+To clear one value, pass `{ type: "remove", propertyName: "recommendedService" }` in `changes`. Deleting a
+whole Profile has different consequences. `profiles.delete({ profileId, mode: "remove" })`
+allows a future signup, preserving existing unsubscribes. The default mode
+`erase` permanently blocks the email address.
 
 ## Send a jsx-email component
 
