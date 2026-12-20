@@ -993,19 +993,30 @@ describe("Brand Kits, editable Templates and Profile Properties", () => {
       { type: "set", propertyName: "vehicleModel", value: "Camry" },
       { type: "remove", propertyName: "recommendedService" },
     ];
-    const profile = { id: profileId, properties: { vehicleModel: { value: "RAV4" }, recommendedService: { value: "Tires" } } };
+    const vehicleId = "018f7a35-7777-7777-8777-777777777777";
+    const serviceId = "018f7a35-8888-7888-8888-888888888888";
+    const edit = { source: "manual_edit", platform: null, computedAt: null } as const;
+    const properties = {
+      [vehicleId]: { ...edit, name: "vehicleModel", value: "RAV4" },
+      [serviceId]: { ...edit, name: "recommendedService", value: "Tires" },
+    } satisfies Segmentflow.Profile["properties"];
+    const profile = { id: profileId, properties };
     const fetchMock = createFetchMock(
       jsonResponse(200, profile),
       jsonResponse(200, profile),
-      jsonResponse(200, { id: profileId, properties: { vehicleModel: { value: "Camry" } } }),
+      jsonResponse(200, {
+        id: profileId,
+        properties: { [vehicleId]: { ...properties[vehicleId], value: "Camry" } },
+      }),
       jsonResponse(400, { error: { code: "INVALID_PROPERTY" } }),
     );
     const { profiles } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
     await profiles.editProperties({ profileId, changes });
     expect((await profiles.get({ profileId })).properties).toEqual(profile.properties);
     const result = await profiles.editProperties({ profileId, changes: edits });
-    expect(result.properties.vehicleModel.value).toBe("Camry");
-    expect(result.properties.recommendedService).toBeUndefined();
+    const values = Object.values(result.properties);
+    expect(values.find((p) => p.name === "vehicleModel")?.value).toBe("Camry");
+    expect(values.find((p) => p.name === "recommendedService")).toBeUndefined();
     await expect(profiles.editProperties({
       profileId, changes: [{ type: "remove", propertyName: "email" }],
     })).rejects.toBeInstanceOf(Segmentflow.BadRequestError);

@@ -36,8 +36,9 @@ async function checkSend(profileId, vehicleModel, recommendedService) {
     ],
   });
   const { properties } = await client.profiles.get({ profileId });
-  assert.equal(properties.vehicleModel.value, vehicleModel);
-  assert.equal(properties.recommendedService?.value, recommendedService);
+  const values = Object.values(properties);
+  assert.equal(values.find((p) => p.name === "vehicleModel")?.value, vehicleModel);
+  assert.equal(values.find((p) => p.name === "recommendedService")?.value, recommendedService);
 
   const { id } = await client.emails.send({ ...envelope, profileId });
   const deadline = Date.now() + 90_000;
