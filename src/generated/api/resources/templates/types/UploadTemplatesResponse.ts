@@ -125,6 +125,7 @@ export namespace UploadTemplatesResponse {
                     EmailSpecV1: "email-spec.v1",
                     EmailSpecV2: "email-spec.v2",
                     EmailSpecV3: "email-spec.v3",
+                    EmailSpecV4: "email-spec.v4",
                 } as const;
                 export type SpecVersion = (typeof SpecVersion)[keyof typeof SpecVersion];
 
