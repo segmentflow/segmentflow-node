@@ -99,6 +99,7 @@ Read a Profile and its properties with `profiles.get({ profileId })`. Use
 `profiles.editProperties` for stored property values. Supply
 `createProperty: true` only when a missing property should be created.
 These are manual edits that later syncs and imports leave in place.
+The response keys properties by ID. Look up a named field using its `name`.
 
 ```ts
 await segmentflow.profiles.editProperties({
@@ -108,6 +109,9 @@ await segmentflow.profiles.editProperties({
     { type: "set", propertyName: "recommendedService", value: "Tires", createProperty: true },
   ],
 });
+
+const { properties } = await segmentflow.profiles.get({ profileId });
+const model = Object.values(properties).find((p) => p.name === "vehicleModel")?.value;
 
 const preview = await segmentflow.emails.generate({
   profileId,
