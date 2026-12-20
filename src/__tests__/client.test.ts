@@ -1135,6 +1135,20 @@ describe("emails.generate", () => {
     expect(requestAt(fetchMock, 0).headers.get("idempotency-key")).toBe("draft-42");
   });
 
+  it("opts into a personal message for this preview only", async () => {
+    const preview = {
+      status: "matched", templateId: "service", personalMessage: "Thanks for sharing your plans.",
+      subject: "Your visit", preheader: "", html: "<p>Thanks for sharing your plans.</p>",
+      text: "Thanks for sharing your plans.",
+    };
+    const fetchMock = createFetchMock(jsonResponse(200, preview));
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const result = await client.emails.generate({ ...input, personalize: true });
+    expect(requestAt(fetchMock, 0).body).toEqual({ ...input, personalize: true });
+    expect(result.status === "matched" && result.personalMessage).toBe(preview.personalMessage);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("distinguishes an inaccessible Profile or kit from no matching Template", async () => {
     const fetchMock = createFetchMock(jsonResponse(404, { error: { code: "NOT_FOUND" } }));
     const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
