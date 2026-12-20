@@ -116,7 +116,8 @@ const model = Object.values(properties).find((p) => p.name === "vehicleModel")?.
 const preview = await segmentflow.emails.generate({
   profileId,
   brandKitId: brandId,
-  context: "Customer declined tire replacement.",
+  context: "Customer deferred tires and asked for a written quote to review tonight.",
+  personalize: true,
 });
 if (preview.status === "matched") {
   console.log(preview.templateId, preview.subject);
@@ -127,6 +128,12 @@ if (preview.status === "matched") {
 By default it selects a saved Template for free and renders it with Profile
 values. A match includes the subject, preheader, HTML and text.
 If nothing fits, the status is `no_match`. Previewing sends nothing.
+
+For one personalized paragraph, insert a **Send data** field named
+`ai.personalMessage` once in the Template body and set its fallback text.
+With personalization enabled, a match includes `preview.personalMessage` when
+generation succeeds. Otherwise the template keeps its fallback. Previewing
+does not save the message to the Profile or Template.
 
 To clear one value, pass `{ type: "remove", propertyName: "recommendedService" }` in `changes`. Deleting a
 whole Profile has different consequences. `profiles.delete({ profileId, mode: "remove" })`

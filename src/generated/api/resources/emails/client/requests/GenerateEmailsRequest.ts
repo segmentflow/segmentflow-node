@@ -13,6 +13,8 @@ export interface GenerateEmailsRequest {
     profileId: string;
     context: string;
     mode?: GenerateEmailsRequest.Mode;
+    /** In select mode, write a short plain-text message for the ai.personalMessage field in the selected Template body. Defaults to false. */
+    personalize?: boolean;
     /** Optional HTTPS link for the call to action in create mode. */
     actionUrl?: string;
 }

@@ -24,6 +24,8 @@ export namespace GenerateEmailsResponse {
         status: "matched";
         templateId: string;
         templateKey?: string | undefined;
+        /** The generated plain text, omitted when the preview uses the saved copy. */
+        personalMessage?: string | undefined;
         subject: string;
         preheader: string;
         html: string;
