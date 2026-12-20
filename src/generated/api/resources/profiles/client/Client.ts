@@ -27,6 +27,99 @@ export class ProfilesClient {
     }
 
     /**
+     * Get paginated list of Profiles with optional filtering
+     *
+     * @param {Segmentflow.ProfileListRequestInput} request
+     * @param {ProfilesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.profiles.list()
+     */
+    public list(
+        request: Segmentflow.ProfileListRequestInput = {},
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.ProfileListResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__list(request, requestOptions));
+    }
+
+    private async __list(
+        request: Segmentflow.ProfileListRequestInput = {},
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.ProfileListResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                "api/v1/profiles",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.ProfileListResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/api/v1/profiles");
+    }
+
+    /**
      * Push one of your app's users into Segmentflow, for example when they sign up. Segmentflow creates their Profile, or updates it when the email address or externalCustomerId is already known, so pushing the same person again never makes a duplicate. By default it subscribes them to your Newsletter subscription group, so your newsletters and Broadcasts reach them; a person who unsubscribed stays unsubscribed. With `segment`, it adds them to that static Segment, creating it the first time, and starts its Journeys. Sending the same request again is safe.
      *
      * @param {Segmentflow.UpsertProfilesRequest} request
@@ -238,6 +331,426 @@ export class ProfilesClient {
             _response.rawResponse,
             "POST",
             "/api/v1/profiles/upsert/batch",
+        );
+    }
+
+    /**
+     * Get a single Profile by ID
+     *
+     * @param {Segmentflow.GetProfilesRequest} request
+     * @param {ProfilesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.profiles.get({
+     *         profileId: "profileId"
+     *     })
+     */
+    public get(
+        request: Segmentflow.GetProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.Profile> {
+        return core.HttpResponsePromise.fromPromise(this.__get(request, requestOptions));
+    }
+
+    private async __get(
+        request: Segmentflow.GetProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.Profile>> {
+        const { profileId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/profiles/${core.url.encodePathParam(profileId, errors.SegmentflowError)}`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.Profile, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "GET", "/api/v1/profiles/{profileId}");
+    }
+
+    /**
+     * Delete a single Profile and cascade to related tables. By default (`mode=erase`) its email address is blocked from coming back; `mode=remove` blocks it only if the person unsubscribed.
+     *
+     * @param {Segmentflow.DeleteProfilesRequest} request
+     * @param {ProfilesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.profiles.delete({
+     *         profileId: "profileId"
+     *     })
+     */
+    public delete(
+        request: Segmentflow.DeleteProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.DeleteProfilesResponse | null> {
+        return core.HttpResponsePromise.fromPromise(this.__delete(request, requestOptions));
+    }
+
+    private async __delete(
+        request: Segmentflow.DeleteProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.DeleteProfilesResponse | null>> {
+        const { profileId, mode } = request;
+        const _queryParams: Record<string, unknown> = {
+            mode: mode != null ? mode : undefined,
+        };
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/profiles/${core.url.encodePathParam(profileId, errors.SegmentflowError)}`,
+            ),
+            method: "DELETE",
+            headers: _headers,
+            queryString: core.url
+                .queryBuilder()
+                .addMany(_queryParams)
+                .mergeAdditional(requestOptions?.queryParams)
+                .build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Segmentflow.DeleteProfilesResponse | null,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "DELETE",
+            "/api/v1/profiles/{profileId}",
+        );
+    }
+
+    /**
+     * Set a Profile's language (BCP-47) and/or country (ISO 3166-1 alpha-2). Each value is saved as a manual edit, which later imports and integration syncs don't overwrite, and updates the Profile's `language` / `country`. Values can be changed but not cleared. Returns the updated Profile.
+     *
+     * @param {Segmentflow.UpdateProfilesRequest} request
+     * @param {ProfilesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.profiles.update({
+     *         profileId: "profileId"
+     *     })
+     */
+    public update(
+        request: Segmentflow.UpdateProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.Profile> {
+        return core.HttpResponsePromise.fromPromise(this.__update(request, requestOptions));
+    }
+
+    private async __update(
+        request: Segmentflow.UpdateProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.Profile>> {
+        const { profileId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/profiles/${core.url.encodePathParam(profileId, errors.SegmentflowError)}`,
+            ),
+            method: "PATCH",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.Profile, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PATCH",
+            "/api/v1/profiles/{profileId}",
+        );
+    }
+
+    /**
+     * Set or remove one Profile's own properties. Each value is saved as a manual edit, which later imports and integration syncs don't overwrite; a removed value is deleted. The same rules as a bulk edit apply: system, computed, identity and order properties can't be edited, language and country are changed with `PATCH /profiles/{profileId}`, and a new property is created only when a change sets `createProperty`. All changes apply together, or none do. The edit is applied at once and can't be undone. Returns the updated Profile.
+     *
+     * @param {Segmentflow.EditPropertiesProfilesRequest} request
+     * @param {ProfilesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.profiles.editProperties({
+     *         profileId: "profileId",
+     *         changes: [{
+     *                 type: "set",
+     *                 propertyName: "propertyName",
+     *                 value: "value"
+     *             }]
+     *     })
+     */
+    public editProperties(
+        request: Segmentflow.EditPropertiesProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.Profile> {
+        return core.HttpResponsePromise.fromPromise(this.__editProperties(request, requestOptions));
+    }
+
+    private async __editProperties(
+        request: Segmentflow.EditPropertiesProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.Profile>> {
+        const { profileId, ..._body } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/profiles/${core.url.encodePathParam(profileId, errors.SegmentflowError)}/properties`,
+            ),
+            method: "PATCH",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(_body, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.Profile, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "PATCH",
+            "/api/v1/profiles/{profileId}/properties",
         );
     }
 }

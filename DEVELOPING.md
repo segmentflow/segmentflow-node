@@ -118,3 +118,15 @@ Its environment variables are at the top of `scripts/smoke-send.mjs`. Set
    up, add an npm automation token as the `NPM_TOKEN` repository secret.
 
 To publish by hand instead: `npm login`, then `pnpm publish --access public`.
+
+### Test saved Template personalization locally
+
+Run `pnpm build` and then `node scripts/smoke-profile-template.mjs` against a
+local stack with mail capture. Set `SEGMENTFLOW_BASE_URL` to the loopback
+API origin and use a local `SEGMENTFLOW_API_KEY` with Profile and email
+read/write scopes. Supply a `SENDER_PROFILE_ID`, a `SUBSCRIPTION_GROUP_ID`,
+two consenting test Profiles (`PROFILE_A_ID`, `PROFILE_B_ID`) and a
+`TEMPLATE_KEY` whose body references `vehicleModel` and `recommendedService`
+with fallback text. The script changes the test Profiles and sends three
+messages. Compare local captures for RAV4/Tires, Camry/Brakes and Camry
+with fallback text.
