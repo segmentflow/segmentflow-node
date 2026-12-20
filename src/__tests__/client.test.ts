@@ -1053,7 +1053,7 @@ describe("emails.generate", () => {
     const { emails } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
     const result = await emails.generate(input);
     expect(result).toEqual(preview);
-    if (result.status === "matched") expect(result.templateKey).toBe("service-reminder");
+    if (result.status !== "no_match") expect(result.templateKey).toBe("service-reminder");
     const unrelated = { ...input, mode: "select", context: "Opening times" } as const;
     expect(await emails.generate(unrelated)).toEqual({ status: "no_match" });
 
@@ -1063,8 +1063,76 @@ describe("emails.generate", () => {
       expect(actual.url).toBe("https://api.segmentflow.ai/api/v1/emails/generate");
       expect(actual.method).toBe("POST");
       expect(actual.headers.get("x-api-key")).toBe("sf_test_key");
+      expect(actual.headers.has("idempotency-key")).toBe(false);
       expect(actual.body).toEqual(request);
     }
+  });
+
+  const draft = {
+    status: "created",
+    subject: "Your service visit",
+    preheader: "A note about your car",
+    html: "<p>Hi Ada</p>",
+    text: "Hi Ada",
+  };
+
+  it("retries the same creation once and assigns a fresh key to a new preview", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(503, { error: "unavailable" }, { "retry-after": "0" }),
+      jsonResponse(200, draft),
+      jsonResponse(200, draft),
+    );
+    const { emails } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const request = { ...input, mode: "create", actionUrl: "https://acmeroasters.co/service" } as const;
+    const result = await emails.generate(request);
+    const status: "created" = result.status;
+    expect(status).toBe("created");
+    expect(result).toEqual(draft);
+    await emails.generate(request);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const firstKey = requestAt(fetchMock, 0).headers.get("idempotency-key");
+    expect(firstKey).toMatch(UUID_PATTERN);
+    expect(requestAt(fetchMock, 1).headers.get("idempotency-key")).toBe(firstKey);
+    expect(requestAt(fetchMock, 2).headers.get("idempotency-key")).not.toBe(firstKey);
+    for (const i of [0, 1, 2]) {
+      const actual = requestAt(fetchMock, i);
+      expect(actual.url).toBe("https://api.segmentflow.ai/api/v1/emails/generate");
+      expect(actual.body).toEqual(request);
+    }
+  });
+
+  it("allows a two-minute write and respects a shorter caller timeout", async () => {
+    vi.useFakeTimers();
+    try {
+      const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (_input, init) => {
+        vi.advanceTimersByTime(121_000);
+        if (init?.signal?.aborted) throw init.signal.reason;
+        return jsonResponse(200, draft);
+      });
+      const { emails } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+      const request = { ...input, mode: "create" } as const;
+      expect(await emails.generate(request)).toEqual(draft);
+      await expect(emails.generate(request, { timeoutInSeconds: 45, maxRetries: 0 })).rejects.toThrow();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it.each([
+    [400, "BAD_REQUEST", Segmentflow.BadRequestError],
+    [403, "API_KEY_SCOPE_INSUFFICIENT", Segmentflow.ForbiddenError],
+    [403, "AI_ALLOWANCE_EXHAUSTED", Segmentflow.ForbiddenError],
+    [409, "IDEMPOTENCY_KEY_REUSED", Segmentflow.ConflictError],
+  ] as const)("propagates %i %s without switching modes", async (status, errorCode, error) => {
+    const fetchMock = createFetchMock(jsonResponse(status, { errorCode, message: "Denied" }));
+    const { emails } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const request = { ...input, mode: "create" } as const;
+    const result = emails.generate(request, { idempotencyKey: "draft-42", maxRetries: 0 });
+    await expect(result).rejects.toBeInstanceOf(error);
+    await expect(result).rejects.toMatchObject({ body: { errorCode } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestAt(fetchMock, 0).body).toEqual(request);
+    expect(requestAt(fetchMock, 0).headers.get("idempotency-key")).toBe("draft-42");
   });
 
   it("distinguishes an inaccessible Profile or kit from no matching Template", async () => {

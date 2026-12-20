@@ -1310,7 +1310,7 @@ await client.templates.delete({
 <dl>
 <dd>
 
-Select a Template from this Brand Kit using a short description of the situation. Render it with the saved Profile without rewriting or sending an email.
+Select a saved Template for free (default), or explicitly create one email for one AI Credit with email-generation:write and an Idempotency-Key. Both modes preview with the saved Profile. Neither sends email. Keep personal details out of context.
 </dd>
 </dl>
 </dd>
@@ -1353,7 +1353,7 @@ await client.emails.generate({
 <dl>
 <dd>
 
-**requestOptions:** `EmailsClient.RequestOptions` 
+**requestOptions:** `EmailsClient.IdempotentRequestOptions` 
     
 </dd>
 </dl>
