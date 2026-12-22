@@ -1,6 +1,6 @@
 {
   "name": "@segmentflow/node",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Send email from your server with Segmentflow",
   "keywords": [
     "segmentflow",
