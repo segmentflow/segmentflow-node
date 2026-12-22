@@ -1,3 +1,4 @@
+export type { CheckDnsDomainsRequest } from "./CheckDnsDomainsRequest.js";
 export { CreateDomainsRequest } from "./CreateDomainsRequest.js";
 export type { DeleteDomainsRequest } from "./DeleteDomainsRequest.js";
 export type { GetDomainsRequest } from "./GetDomainsRequest.js";

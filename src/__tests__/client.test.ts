@@ -853,6 +853,67 @@ it("enables receiving on a domain and lists email sender profiles", async () => 
   );
 });
 
+describe("domains.checkDns", () => {
+  const id = "018f7a35-6666-7666-8666-666666666666";
+  const url = `https://api.segmentflow.ai/api/v1/domains/${id}/dns-check`;
+
+  it("reads what is left to set up in the domain's DNS", async () => {
+    const dns = {
+      domainId: id,
+      domain: "mail.example.com",
+      zone: "example.com",
+      provider: { name: "Cloudflare", url: "https://dash.cloudflare.com/" },
+      dmarc: "missing",
+      records: [
+        {
+          type: "MX",
+          name: "send.mail.example.com",
+          host: "send.mail",
+          value: "feedback-smtp.example.net",
+          priority: 10,
+          use: "mail_from",
+          required: true,
+          state: "different",
+          currentValues: ["10 mx.other.example"],
+          foundAt: null,
+        },
+        {
+          type: "TXT",
+          name: "_dmarc.mail.example.com",
+          host: "_dmarc.mail",
+          value: "v=DMARC1; p=none",
+          use: "dmarc",
+          required: false,
+          state: "missing",
+          currentValues: [],
+          foundAt: null,
+        },
+      ],
+    };
+    const fetchMock = createFetchMock(jsonResponse(200, dns));
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+
+    const checked: Segmentflow.SendingDomainDns = await client.domains.checkDns({ id });
+
+    expect(checked).toEqual(dns);
+    expect(requestAt(fetchMock, 0)).toMatchObject({ method: "GET", url });
+    expect(requestAt(fetchMock, 0).body).toBeUndefined();
+    expect(requestAt(fetchMock, 0).headers.get("x-api-key")).toBe("sf_test_key");
+  });
+
+  it("throws NotFoundError for a domain the organization doesn't have", async () => {
+    const fetchMock = createFetchMock(
+      jsonResponse(404, { errorCode: "NOT_FOUND", message: "Domain not found" }),
+    );
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+
+    await expect(client.domains.checkDns({ id })).rejects.toBeInstanceOf(
+      Segmentflow.NotFoundError,
+    );
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+});
+
 describe("Brand Kits, editable Templates and Profile Properties", () => {
   const base = "https://api.segmentflow.ai/api/v1";
   const brandId = "018f7a35-3333-7333-8333-333333333333";
