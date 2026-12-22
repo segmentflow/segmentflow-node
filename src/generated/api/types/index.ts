@@ -148,6 +148,8 @@ export * from "./SegmentflowErrorCode.js";
 export * from "./SenderProfile.js";
 export * from "./SenderProfileListResponse.js";
 export * from "./SendingDomain.js";
+export * from "./SendingDomainDns.js";
+export * from "./SendingDomainDnsRecordCheck.js";
 export * from "./SendingDomainListResponse.js";
 export * from "./SendingDomainReceiving.js";
 export * from "./SocialSize.js";

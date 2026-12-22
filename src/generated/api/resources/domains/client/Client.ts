@@ -426,6 +426,110 @@ export class DomainsClient {
     }
 
     /**
+     * Looks up the domain's DNS now and answers what is left to set up: the DNS zone and provider, each record with its name inside the zone and what DNS has instead, and a DMARC record to add when there is none. It never asks for verification; use the verify operation once the records are found.
+     *
+     * @param {Segmentflow.CheckDnsDomainsRequest} request
+     * @param {DomainsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.domains.checkDns({
+     *         id: "id"
+     *     })
+     */
+    public checkDns(
+        request: Segmentflow.CheckDnsDomainsRequest,
+        requestOptions?: DomainsClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.SendingDomainDns> {
+        return core.HttpResponsePromise.fromPromise(this.__checkDns(request, requestOptions));
+    }
+
+    private async __checkDns(
+        request: Segmentflow.CheckDnsDomainsRequest,
+        requestOptions?: DomainsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.SendingDomainDns>> {
+        const { id } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/domains/${core.url.encodePathParam(id, errors.SegmentflowError)}/dns-check`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.SendingDomainDns, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/domains/{id}/dns-check",
+        );
+    }
+
+    /**
      * Checks the domain's DNS records now and answers the domain with each record's status. A domain stays `Pending` until its records are found; DNS changes can take a while to show.
      *
      * @param {Segmentflow.VerifyDomainsRequest} request

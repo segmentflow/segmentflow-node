@@ -1879,6 +1879,71 @@ await client.domains.delete({
 </dl>
 </details>
 
+<details><summary><code>client.domains.<a href="/src/api/resources/domains/client/Client.ts">checkDns</a>({ ...params }) -> Segmentflow.SendingDomainDns</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Looks up the domain's DNS now and answers what is left to set up: the DNS zone and provider, each record with its name inside the zone and what DNS has instead, and a DMARC record to add when there is none. It never asks for verification; use the verify operation once the records are found.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.domains.checkDns({
+    id: "id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.CheckDnsDomainsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `DomainsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.domains.<a href="/src/api/resources/domains/client/Client.ts">verify</a>({ ...params }) -> Segmentflow.SendingDomain</code></summary>
 <dl>
 <dd>
