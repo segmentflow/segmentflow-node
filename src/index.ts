@@ -4,6 +4,7 @@ export {
   type SendJsxEmailRequest,
   type SendReactEmailRequest,
 } from "./emails-client";
+export { EventsClient } from "./events-client";
 export { FormsClient } from "./forms-client";
 export * as Segmentflow from "./generated/api/index";
 export { SegmentflowEnvironment } from "./generated/environments";
@@ -11,6 +12,7 @@ export {
   SegmentflowError,
   SegmentflowTimeoutError,
 } from "./generated/errors/index";
+export { JourneysClient } from "./journeys-client";
 export {
   renderJsxEmail,
   type JsxEmailElement,

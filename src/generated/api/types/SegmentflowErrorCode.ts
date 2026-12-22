@@ -32,6 +32,7 @@ export const SegmentflowErrorCode = {
     BroadcastSchedulingNotImplemented: "BROADCAST_SCHEDULING_NOT_IMPLEMENTED",
     BroadcastInvalidState: "BROADCAST_INVALID_STATE",
     BroadcastSendNotAllowed: "BROADCAST_SEND_NOT_ALLOWED",
+    AiAssistantKeyCannotSend: "AI_ASSISTANT_KEY_CANNOT_SEND",
     PreparedSendNotFound: "PREPARED_SEND_NOT_FOUND",
     PreparedSendExpired: "PREPARED_SEND_EXPIRED",
     PreparedSendCrossUser: "PREPARED_SEND_CROSS_USER",

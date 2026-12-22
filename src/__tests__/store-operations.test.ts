@@ -1,0 +1,389 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { Segmentflow, SegmentflowClient, SDK_VERSION } from "../index";
+
+const API = "https://api.segmentflow.ai/api/v1";
+const PRODUCT_ID = "018f7a35-6666-7666-8666-666666666666";
+const PROFILE_ID = "018f7a35-5555-7555-8555-555555555555";
+const ENROLLMENT_ID = "018f7a35-7777-7777-8777-777777777777";
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+const tote = {
+  title: "Canvas Tote",
+  price: "24.90",
+  currency: "EUR",
+  productUrl: "https://shop.example.com/products/canvas-tote",
+} as const;
+
+const order = {
+  type: "order",
+  source: "my-shop",
+  orderId: "1001",
+  occurredAt: "2026-11-20T10:00:00.000Z",
+  currency: "EUR",
+  totals: { total: 59.9, shipping: 4.9 },
+  customer: { email: "alex@example.com", marketingConsent: "subscribed" },
+  lineItems: [
+    { productId: "8812345", title: "Red mug", quantity: 2, unitPrice: 27.5 },
+  ],
+} as const;
+
+const refund = {
+  type: "refund",
+  source: "my-shop",
+  orderId: "1001",
+  refundId: "re_1",
+  occurredAt: "2026-11-22T09:00:00.000Z",
+  currency: "EUR",
+  amount: 27.5,
+} as const;
+
+function response(status: number, body: unknown): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", "retry-after": "0" },
+  });
+}
+
+function setup(...responses: Response[]) {
+  const fetchMock = vi.fn<typeof fetch>();
+  for (const next of responses) fetchMock.mockResolvedValueOnce(next);
+  const client = new SegmentflowClient({
+    apiKey: "sf_test_key",
+    fetch: fetchMock,
+  });
+  const requests = () =>
+    fetchMock.mock.calls.map(([input, init]) => ({
+      url: String(input),
+      method: init?.method,
+      headers: new Headers(init?.headers),
+      body: typeof init?.body === "string" ? JSON.parse(init.body) : undefined,
+    }));
+  return { client, requests };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+type Call = {
+  name: string;
+  run: (client: SegmentflowClient) => Promise<unknown>;
+  method: string;
+  path: string;
+  body?: unknown;
+  idempotent?: true;
+};
+
+const calls: Call[] = [
+  {
+    name: "events.track",
+    run: (client) =>
+      client.events.track({
+        event: "trial.started",
+        profile: { externalCustomerId: "user_42", properties: { plan: "Pro" } },
+        data: { seats: 3 },
+        occurredAt: "2026-11-20T10:00:00.000Z",
+      }),
+    method: "POST",
+    path: "/events",
+    body: {
+      event: "trial.started",
+      profile: { externalCustomerId: "user_42", properties: { plan: "Pro" } },
+      data: { seats: 3 },
+      occurredAt: "2026-11-20T10:00:00.000Z",
+    },
+    idempotent: true,
+  },
+  {
+    name: "events.trackOrderTransaction with an order",
+    run: (client) =>
+      client.events.trackOrderTransaction({
+        ...order,
+        lineItems: [...order.lineItems],
+      }),
+    method: "POST",
+    path: "/events/order-transactions",
+    body: order,
+  },
+  {
+    name: "events.trackOrderTransaction with a refund",
+    run: (client) => client.events.trackOrderTransaction(refund),
+    method: "POST",
+    path: "/events/order-transactions",
+    body: refund,
+  },
+  {
+    name: "events.batchTrackOrderTransactions",
+    run: (client) =>
+      client.events.batchTrackOrderTransactions({
+        transactions: [
+          { ...order, lineItems: [...order.lineItems], historical: true },
+          refund,
+        ],
+      }),
+    method: "POST",
+    path: "/events/order-transactions/batch",
+    body: { transactions: [{ ...order, historical: true }, refund] },
+  },
+  {
+    name: "journeys.trigger",
+    run: (client) =>
+      client.journeys.trigger({
+        journeyKey: "onboarding",
+        profile: { profileId: PROFILE_ID },
+        variables: { plan: "Pro" },
+      }),
+    method: "POST",
+    path: "/journeys/onboarding/trigger",
+    body: { profile: { profileId: PROFILE_ID }, variables: { plan: "Pro" } },
+    idempotent: true,
+  },
+  {
+    name: "journeyEnrollments.get",
+    run: (client) =>
+      client.journeyEnrollments.get({ enrollmentId: ENROLLMENT_ID }),
+    method: "GET",
+    path: `/journey-enrollments/${ENROLLMENT_ID}`,
+  },
+  {
+    name: "catalogProducts.list",
+    run: (client) =>
+      client.catalogProducts.list({
+        source: "api",
+        status: "active",
+        missingImage: "true",
+        limit: 50,
+      }),
+    method: "GET",
+    path: "/catalog-products?limit=50&source=api&status=active&missingImage=true",
+  },
+  {
+    name: "catalogProducts.get",
+    run: (client) => client.catalogProducts.get({ id: PRODUCT_ID }),
+    method: "GET",
+    path: `/catalog-products/${PRODUCT_ID}`,
+  },
+  {
+    name: "catalogProducts.upsert",
+    run: (client) =>
+      client.catalogProducts.upsert({
+        externalId: "8812345",
+        ...tote,
+        compareAtPrice: null,
+        tags: ["canvas"],
+      }),
+    method: "PUT",
+    path: "/catalog-products/by-external-id/8812345",
+    body: { ...tote, compareAtPrice: null, tags: ["canvas"] },
+  },
+  {
+    name: "catalogProducts.batchUpsert",
+    run: (client) =>
+      client.catalogProducts.batchUpsert({
+        products: [{ externalId: "8812345", ...tote }],
+      }),
+    method: "POST",
+    path: "/catalog-products/batch",
+    body: { products: [{ externalId: "8812345", ...tote }] },
+  },
+  {
+    name: "catalogProducts.archive",
+    run: (client) => client.catalogProducts.archive({ externalId: "8812345" }),
+    method: "POST",
+    path: "/catalog-products/by-external-id/8812345/archive",
+  },
+  {
+    name: "catalogProducts.batchArchive",
+    run: (client) =>
+      client.catalogProducts.batchArchive({ externalIds: ["1", "2"] }),
+    method: "POST",
+    path: "/catalog-products/batch-archive",
+    body: { externalIds: ["1", "2"] },
+  },
+  {
+    name: "catalogProducts.enrich",
+    run: (client) => client.catalogProducts.enrich({ id: PRODUCT_ID }),
+    method: "POST",
+    path: `/catalog-products/${PRODUCT_ID}/enrich`,
+  },
+  {
+    name: "catalogProducts.batchEnrich",
+    run: (client) => client.catalogProducts.batchEnrich({ ids: [PRODUCT_ID] }),
+    method: "POST",
+    path: "/catalog-products/enrich",
+    body: { ids: [PRODUCT_ID] },
+  },
+  {
+    name: "catalogProducts.listUnmatchedOrderItems",
+    run: (client) => client.catalogProducts.listUnmatchedOrderItems(),
+    method: "GET",
+    path: "/catalog-products/unmatched-order-items",
+  },
+];
+
+describe("store and Journey operations", () => {
+  it.each(calls)(
+    "$name sends the request the API expects",
+    async ({ run, method, path, body, idempotent }) => {
+      const answer = { ok: true };
+      const { client, requests } = setup(response(200, answer));
+
+      expect(await run(client)).toEqual(answer);
+
+      const [request, ...others] = requests();
+      expect(others).toEqual([]);
+      expect(request?.method).toBe(method);
+      const url = new URL(request!.url);
+      const expected = new URL(`${API}${path}`);
+      expect(url.origin + url.pathname).toBe(
+        expected.origin + expected.pathname,
+      );
+      expect(Object.fromEntries(url.searchParams)).toEqual(
+        Object.fromEntries(expected.searchParams),
+      );
+      expect(request?.headers.get("x-api-key")).toBe("sf_test_key");
+      expect(request?.headers.get("x-segmentflow-sdk")).toBe(
+        `node/${SDK_VERSION}`,
+      );
+      expect(request?.body).toEqual(body);
+      const key = request?.headers.get("idempotency-key");
+      if (idempotent) expect(key).toMatch(UUID_PATTERN);
+      else expect(key).toBeNull();
+    },
+  );
+});
+
+describe("idempotency keys on events.track and journeys.trigger", () => {
+  const event = { event: "trial.started", profile: { email: "a@example.com" } };
+  const trigger = {
+    journeyKey: "onboarding",
+    profile: { profileId: PROFILE_ID },
+  };
+  const operations = [
+    {
+      name: "events.track",
+      run: (client: SegmentflowClient, idempotencyKey?: string) =>
+        client.events.track(event, idempotencyKey ? { idempotencyKey } : {}),
+    },
+    {
+      name: "journeys.trigger",
+      run: (client: SegmentflowClient, idempotencyKey?: string) =>
+        client.journeys.trigger(
+          trigger,
+          idempotencyKey ? { idempotencyKey } : {},
+        ),
+    },
+  ];
+
+  it.each(operations)("$name uses the caller's key", async ({ run }) => {
+    const { client, requests } = setup(response(202, {}));
+
+    await run(client, "trial:user_42");
+
+    expect(requests()[0]?.headers.get("idempotency-key")).toBe("trial:user_42");
+  });
+
+  it.each(operations)(
+    "$name keeps its key on a retry and takes a new one per call",
+    async ({ run }) => {
+      const { client, requests } = setup(
+        response(500, {}),
+        response(202, {}),
+        response(202, {}),
+      );
+
+      await run(client);
+      await run(client);
+
+      const keys = requests().map(({ headers }) =>
+        headers.get("idempotency-key"),
+      );
+      expect(keys).toHaveLength(3);
+      expect(keys[1]).toBe(keys[0]);
+      expect(keys[2]).not.toBe(keys[0]);
+    },
+  );
+});
+
+describe("catalog product IDs", () => {
+  it("keeps an ID with reserved characters in one path segment", async () => {
+    const { client, requests } = setup(response(200, {}), response(200, {}));
+
+    await client.catalogProducts.upsert({ externalId: "MUG/1#red ?", ...tote });
+    await client.catalogProducts.archive({ externalId: "MUG/1#red ?" });
+
+    expect(requests().map(({ url }) => url)).toEqual([
+      `${API}/catalog-products/by-external-id/MUG%2F1%23red%20%3F`,
+      `${API}/catalog-products/by-external-id/MUG%2F1%23red%20%3F/archive`,
+    ]);
+  });
+});
+
+describe("store operation errors and results", () => {
+  it("tells accepted and rejected batch orders apart by status", async () => {
+    const { client } = setup(
+      response(202, {
+        results: [
+          {
+            index: 0,
+            status: "accepted",
+            eventId: ENROLLMENT_ID,
+            profileId: PROFILE_ID,
+            outcome: "created",
+            matchedJourneys: 0,
+            enrolledJourneys: 0,
+            skippedJourneys: 0,
+          },
+          {
+            index: 1,
+            status: "rejected",
+            code: "order_not_found",
+            message: "The order isn't stored.",
+          },
+        ],
+        summary: { accepted: 1, rejected: 1 },
+      }),
+    );
+
+    const { results } = await client.events.batchTrackOrderTransactions({
+      transactions: [
+        { ...order, lineItems: [...order.lineItems] },
+        { ...refund, orderId: "unknown" },
+      ],
+    });
+
+    expect(
+      results.map((result) =>
+        result.status === "accepted" ? result.outcome : result.code,
+      ),
+    ).toEqual(["created", "order_not_found"]);
+  });
+
+  it("throws ForbiddenError when no AI Credits are left to enrich a product", async () => {
+    const { client } = setup(
+      response(403, {
+        errorCode: "AI_ALLOWANCE_EXHAUSTED",
+        message: "No AI Credits left.",
+      }),
+    );
+
+    await expect(
+      client.catalogProducts.enrich({ id: PRODUCT_ID }),
+    ).rejects.toBeInstanceOf(Segmentflow.ForbiddenError);
+  });
+
+  it("throws NotFoundError for a Journey key that doesn't exist", async () => {
+    const { client } = setup(
+      response(404, { errorCode: "NOT_FOUND", message: "Journey not found" }),
+    );
+
+    await expect(
+      client.journeys.trigger({
+        journeyKey: "missing",
+        profile: { profileId: PROFILE_ID },
+      }),
+    ).rejects.toBeInstanceOf(Segmentflow.NotFoundError);
+  });
+});
