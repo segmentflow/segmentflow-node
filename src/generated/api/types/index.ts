@@ -106,6 +106,8 @@ export * from "./EmailSuppressedWebhookEvent.js";
 export * from "./EmailSuppressedWebhookReason.js";
 export * from "./ErrorIssue.js";
 export * from "./ErrorResponse.js";
+export * from "./ExternalProductListResponse.js";
+export * from "./ExternalProductResponse.js";
 export * from "./FormSubmittedWebhookData.js";
 export * from "./FormSubmittedWebhookEvent.js";
 export * from "./IsoDateTimeString.js";

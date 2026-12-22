@@ -878,6 +878,562 @@ await client.brandKits.extract({
 </dl>
 </details>
 
+## CatalogProducts
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">list</a>({ ...params }) -> Segmentflow.ExternalProductListResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.list();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.ListCatalogProductsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">listUnmatchedOrderItems</a>() -> Segmentflow.ListUnmatchedOrderItemsCatalogProductsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Counts, per source, the recent order items that matched no catalog product, with the product IDs or SKUs the most of them named. An order item matches a product from the same source by your product ID, or by SKU when the item has no product ID. Unmatched items still count in order totals and revenue, but not in bestsellers or product picks. The count runs nightly over the last 90 days of orders, so after you add the missing products or fix the IDs, the next count matches past orders again.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.listUnmatchedOrderItems();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">get</a>({ ...params }) -> Segmentflow.GetCatalogProductsResponse</code></summary>
+<dl>
+<dd>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.get({
+    id: "id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.GetCatalogProductsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">batchEnrich</a>({ ...params }) -> Segmentflow.BatchEnrichCatalogProductsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Starts an AI job that fills in thin descriptions, categories and tags of up to 10 catalog products. Paid: each call costs 1 AI Credit, and fails with a 403 `AI_ALLOWANCE_EXHAUSTED` when none are left.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.batchEnrich({
+    ids: ["ids"]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.BatchEnrichCatalogProductsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">enrich</a>({ ...params }) -> Segmentflow.EnrichCatalogProductsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Starts an AI job that fills in a catalog product's thin description, category and tags. Paid: each call costs 1 AI Credit, and fails with a 403 `AI_ALLOWANCE_EXHAUSTED` when none are left. For several products, the batch call costs 1 AI Credit for up to 10.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.enrich({
+    id: "id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.EnrichCatalogProductsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">upsert</a>({ ...params }) -> Segmentflow.UpsertCatalogProductsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates the product, or replaces its fields when a product with this ID already exists. Fields you leave out are cleared, except `status`, which becomes `active`. Products are keyed by your store's own product ID within the API source, so sending the same ID again updates the product instead of adding another. Retries are safe.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.upsert({
+    externalId: "8812345",
+    title: "title",
+    price: "19.90",
+    currency: "USD",
+    productUrl: "productUrl"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.UpsertCatalogProductsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">archive</a>({ ...params }) -> Segmentflow.ArchiveCatalogProductsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Archives a product you sent through the API. Archived products leave the catalog and stop appearing in emails. Archiving an archived product succeeds.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.archive({
+    externalId: "8812345"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.ArchiveCatalogProductsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">batchUpsert</a>({ ...params }) -> Segmentflow.BatchUpsertCatalogProductsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates or updates up to 100 products by your product IDs. The batch is saved as a whole: when one product is invalid, none are saved. Products are keyed by your store's own product ID within the API source, so sending the same ID again updates the product instead of adding another. Retries are safe.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.batchUpsert({
+    products: [{
+            title: "title",
+            price: "19.90",
+            currency: "USD",
+            productUrl: "productUrl",
+            externalId: "8812345"
+        }]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.BatchUpsertCatalogProductsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.catalogProducts.<a href="/src/api/resources/catalogProducts/client/Client.ts">batchArchive</a>({ ...params }) -> Segmentflow.BatchArchiveCatalogProductsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Archives up to 100 products you sent through the API, by your product IDs. IDs with no product are reported as `not_found`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.catalogProducts.batchArchive({
+    externalIds: ["8812345"]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.BatchArchiveCatalogProductsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `CatalogProductsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Templates
 <details><summary><code>client.templates.<a href="/src/api/resources/templates/client/Client.ts">list</a>({ ...params }) -> Segmentflow.ListTemplatesResponseItem[]</code></summary>
 <dl>
@@ -1297,6 +1853,141 @@ await client.templates.delete({
 </dl>
 </details>
 
+## Journeys
+<details><summary><code>client.journeys.<a href="/src/api/resources/journeys/client/Client.ts">trigger</a>({ ...params }) -> Segmentflow.TriggerJourneysResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Trigger one active API-triggerable Journey by stable developer key and return a Journey enrollment handle.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.journeys.trigger({
+    journeyKey: "journeyKey",
+    profile: {
+        profileId: "profileId"
+    }
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.TriggerJourneysRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `JourneysClient.IdempotentRequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## JourneyEnrollments
+<details><summary><code>client.journeyEnrollments.<a href="/src/api/resources/journeyEnrollments/client/Client.ts">get</a>({ ...params }) -> Segmentflow.GetJourneyEnrollmentsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the current status of a Journey enrollment.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.journeyEnrollments.get({
+    enrollmentId: "enrollmentId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.GetJourneyEnrollmentsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `JourneyEnrollmentsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Emails
 <details><summary><code>client.emails.<a href="/src/api/resources/emails/client/Client.ts">generate</a>({ ...params }) -> Segmentflow.GenerateEmailsResponse</code></summary>
 <dl>
@@ -1549,6 +2240,221 @@ await client.emails.get({
 <dd>
 
 **requestOptions:** `EmailsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Events
+<details><summary><code>client.events.<a href="/src/api/resources/events/client/Client.ts">track</a>({ ...params }) -> Segmentflow.TrackEventsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Accept one server-side identified business event, persist a UserEvent, and trigger matching active Journeys.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.events.track({
+    event: "event",
+    profile: {}
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.TrackEventsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `EventsClient.IdempotentRequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.events.<a href="/src/api/resources/events/client/Client.ts">trackOrderTransaction</a>({ ...params }) -> Segmentflow.TrackOrderTransactionEventsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Accept one order-transaction.v2 Order Transaction: a paid order with its products, or a refund of one. The source and orderId (plus refundId for a refund) identify it, so sending it again updates it instead of adding another. Orders marked historical never start a Journey.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.events.trackOrderTransaction({
+    type: "order",
+    source: "source",
+    orderId: "orderId",
+    occurredAt: "2024-01-15T09:30:00Z",
+    currency: "currency",
+    totals: {
+        total: 1.1
+    },
+    customer: {}
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.TrackOrderTransactionEventsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `EventsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.events.<a href="/src/api/resources/events/client/Client.ts">batchTrackOrderTransactions</a>({ ...params }) -> Segmentflow.BatchTrackOrderTransactionsEventsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Accept up to 100 order-transaction.v2 orders and refunds, one by one in request order, with one result each. Use it to import past orders marked historical. Sending a batch again is safe.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.events.batchTrackOrderTransactions({
+    transactions: [{
+            type: "order",
+            source: "source",
+            orderId: "orderId",
+            occurredAt: "2024-01-15T09:30:00Z",
+            currency: "currency",
+            totals: {
+                total: 1.1
+            },
+            customer: {}
+        }]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.BatchTrackOrderTransactionsEventsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `EventsClient.RequestOptions` 
     
 </dd>
 </dl>

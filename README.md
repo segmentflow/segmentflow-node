@@ -1,7 +1,8 @@
 # @segmentflow/node
 
-Send email, Form sign-ups and your app's users from your server with
-[Segmentflow](https://segmentflow.ai), and verify the webhooks it sends you.
+Send email, Form sign-ups, your app's users and your store's products and
+orders from your server with [SegmentFlow.ai](https://segmentflow.ai), start
+Journeys, and verify the webhooks it sends you.
 
 ```bash
 npm install @segmentflow/node
@@ -20,8 +21,9 @@ email as your Organization, so it must never reach a browser.
    owners and admins can create keys. Give it the scopes for what you call:
    `emails:write` and `emails:read` for sending and reading email, `templates:read` for
    reading Templates, `templates:write` for edits and uploads,
-   `forms:write` for `forms.submit`, and the matching read and write scopes
-   for `profiles` and `brand-kit`.
+   `forms:write` for `forms.submit`, `events:write` for events and orders, and
+   the matching read and write scopes for `profiles`, `brand-kit`,
+   `catalog-products` and `journeys`.
 
 ```ts
 import { SegmentflowClient } from "@segmentflow/node";
@@ -405,6 +407,90 @@ const result = await segmentflow.profiles.batchUpsert({
 });
 // result.results: one per person, "upserted" or "rejected" with a code
 ```
+
+## Send your store's products and orders
+
+For a store that isn't on Shopify or WooCommerce. `catalogProducts` and
+`events` require SDK version 0.13.0 or later. Send each product under your own
+product ID; sending the same ID again updates it. Each call sends the whole
+product: fields you leave out are cleared.
+
+```ts
+await segmentflow.catalogProducts.upsert({
+  externalId: "8812345", // your product ID
+  title: "Red mug",
+  price: "27.50",
+  currency: "EUR",
+  productUrl: "https://shop.example.com/products/red-mug",
+  imageUrl: "https://cdn.shop.example.com/red-mug.jpg",
+});
+await segmentflow.catalogProducts.archive({ externalId: "8812340" });
+```
+
+`catalogProducts.batchUpsert` and `batchArchive` take up to 100 products. Then
+send each order once it is paid, with the same product IDs:
+
+```ts
+const result = await segmentflow.events.trackOrderTransaction({
+  type: "order",
+  source: "my-shop", // your store's name, the same every time
+  orderId: "1001",
+  occurredAt: "2026-11-20T10:00:00Z",
+  currency: "EUR",
+  totals: { total: 59.9 },
+  customer: { email: "alex@example.com" },
+  lineItems: [
+    { productId: "8812345", title: "Red mug", quantity: 2, unitPrice: 27.5 },
+  ],
+});
+// result.outcome: created | updated | unchanged
+```
+
+`source` and `orderId` identify the order, so sending it again updates it and
+you need no idempotency key. For a refund, send `type: "refund"` with a
+`refundId`. `events.batchTrackOrderTransactions` takes up to 100 orders and
+refunds; mark past ones `historical: true` so they never start a Journey. Each
+gets its own result, `accepted` or `rejected`.
+
+`catalogProducts.listUnmatchedOrderItems` shows ordered items that match no
+product. `catalogProducts.list` and `get` read the catalog, and `enrich` and
+`batchEnrich` fill in thin product details with AI. **Enriching is paid:** each
+call costs 1 AI Credit, for one product or a batch of up to 10.
+
+## Track events and start Journeys
+
+`events` and `journeys` require SDK version 0.13.0 or later. `events.track`
+records something a known customer did, and starts the Journeys that listen for
+it. The Profile must already exist.
+
+```ts
+await segmentflow.events.track(
+  {
+    event: "trial.started",
+    profile: { externalCustomerId: "user_42" },
+    data: { seats: 3 }, // the Journey's emails read it as /event/seats
+  },
+  { idempotencyKey: "trial.started:user_42" }, // optional
+);
+```
+
+`journeys.trigger` starts one Journey for one Profile, by the Journey's key:
+
+```ts
+const { enrollmentId } = await segmentflow.journeys.trigger(
+  {
+    journeyKey: "onboarding",
+    profile: { profileId }, // from profiles.upsert
+    variables: { plan: "Pro" },
+  },
+  { idempotencyKey: "onboarding:user_42" }, // optional
+);
+const enrollment = await segmentflow.journeyEnrollments.get({ enrollmentId });
+// enrollment.status: queued | running | completed | failed | exited
+```
+
+Like `emails.send`, both carry an idempotency key on every call, so a retry
+never records the event or starts the Journey twice.
 
 ## Many emails at once
 

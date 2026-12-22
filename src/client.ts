@@ -1,7 +1,9 @@
 import { EmailsClient } from "./emails-client";
+import { EventsClient } from "./events-client";
 import { FormsClient } from "./forms-client";
 import { SegmentflowClient as GeneratedClient } from "./generated/Client";
 import { SegmentflowError } from "./generated/errors/index";
+import { JourneysClient } from "./journeys-client";
 import { SDK_VERSION } from "./version";
 import { TemplatesClient } from "./templates-client";
 import { webhooks } from "./webhooks";
@@ -46,7 +48,9 @@ function isBrowser(): boolean {
  */
 export class SegmentflowClient extends GeneratedClient {
   private emailsClient: EmailsClient | undefined;
+  private eventsClient: EventsClient | undefined;
   private formsClient: FormsClient | undefined;
+  private journeysClient: JourneysClient | undefined;
   private templatesClient: TemplatesClient | undefined;
 
   public constructor(options: SegmentflowClientOptions = {}) {
@@ -78,9 +82,19 @@ export class SegmentflowClient extends GeneratedClient {
     return this.emailsClient;
   }
 
+  public override get events(): EventsClient {
+    this.eventsClient ??= new EventsClient(this._options);
+    return this.eventsClient;
+  }
+
   public override get forms(): FormsClient {
     this.formsClient ??= new FormsClient(this._options);
     return this.formsClient;
+  }
+
+  public override get journeys(): JourneysClient {
+    this.journeysClient ??= new JourneysClient(this._options);
+    return this.journeysClient;
   }
 
   public override get templates(): TemplatesClient {
