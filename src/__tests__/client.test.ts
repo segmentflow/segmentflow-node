@@ -914,6 +914,47 @@ describe("domains.checkDns", () => {
   });
 });
 
+describe("domains.get", () => {
+  const ready = {
+    id: "018f7a35-6666-7666-8666-666666666666",
+    domain: "mail.example.com",
+    senderProfileId: "018f7a35-7777-7777-8777-777777777777",
+    fromEmail: "hello@mail.example.com",
+    fromName: "Example",
+    replyTo: null,
+    status: "Verified",
+    dnsRecords: [],
+    lastVerifiedAt: "2026-12-22T10:00:00.000Z",
+    verificationError: null,
+    isCustomDomain: true,
+    isPrimary: true,
+    purpose: null,
+    warmingMode: "enabled",
+    canSend: true,
+    cannotSendReason: null,
+    createdAt: "2026-12-22T09:00:00.000Z",
+    updatedAt: "2026-12-22T10:00:00.000Z",
+  };
+
+  it("says whether a verified domain can send, and why not", async () => {
+    const paused = { ...ready, canSend: false, cannotSendReason: "paused" };
+    const fetchMock = createFetchMock(jsonResponse(200, ready), jsonResponse(200, paused));
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+
+    const canSend: Segmentflow.SendingDomain = await client.domains.get({ id: ready.id });
+    const cannotSend = await client.domains.get({ id: ready.id });
+
+    expect(requestAt(fetchMock, 0)).toMatchObject({
+      method: "GET",
+      url: `https://api.segmentflow.ai/api/v1/domains/${ready.id}`,
+    });
+    expect([canSend.canSend, canSend.cannotSendReason]).toEqual([true, null]);
+    expect(cannotSend.status).toBe("Verified");
+    expect(cannotSend.canSend).toBe(false);
+    expect(cannotSend.cannotSendReason).toBe(Segmentflow.SendingDomain.CannotSendReason.Paused);
+  });
+});
+
 describe("Brand Kits, editable Templates and Profile Properties", () => {
   const base = "https://api.segmentflow.ai/api/v1";
   const brandId = "018f7a35-3333-7333-8333-333333333333";

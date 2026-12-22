@@ -23,6 +23,10 @@ export interface SendingDomain {
     purpose: SendingDomain.Purpose | null;
     /** `enabled`: sends grow day by day on the warming schedule. `disabled`: no daily limit. */
     warmingMode: SendingDomain.WarmingMode;
+    /** Whether the domain can send now. A `Verified` domain can still be stopped; `cannotSendReason` says by what. It doesn't count daily or plan limits. */
+    canSend: boolean;
+    /** The first thing that stops the domain from sending: `not_verified`, its DNS records aren't verified; `no_sender`, it has no Email SenderProfile; `paused`, its warming is paused; `under_review`, Segmentflow is reviewing the organization's sending. Null when it can send. */
+    cannotSendReason: SendingDomain.CannotSendReason | null;
     createdAt: string;
     updatedAt: string;
     providerStatus?: string | undefined;
@@ -80,4 +84,12 @@ export namespace SendingDomain {
         Disabled: "disabled",
     } as const;
     export type WarmingMode = (typeof WarmingMode)[keyof typeof WarmingMode];
+    /** The first thing that stops the domain from sending: `not_verified`, its DNS records aren't verified; `no_sender`, it has no Email SenderProfile; `paused`, its warming is paused; `under_review`, Segmentflow is reviewing the organization's sending. Null when it can send. */
+    export const CannotSendReason = {
+        NotVerified: "not_verified",
+        NoSender: "no_sender",
+        Paused: "paused",
+        UnderReview: "under_review",
+    } as const;
+    export type CannotSendReason = (typeof CannotSendReason)[keyof typeof CannotSendReason];
 }
