@@ -800,7 +800,7 @@ export async function POST(request: Request) {
   if (event.type !== "email.received" || event.test) {
     return new Response(null, { status: 204 });
   }
-  // Never answer spam, or an automatic email such as an out-of-office reply.
+  // Never answer spam, or an automatic reply such as an out-of-office message.
   if (event.data.spam || event.data.autoReply) {
     return new Response(null, { status: 204 });
   }
@@ -808,21 +808,33 @@ export async function POST(request: Request) {
   const id = event.data.mailboxes.find((mailbox) => mailbox.conversationId)?.conversationId;
   if (!id) return new Response(null, { status: 204 });
 
-  // Done means it's answered already, for example by your team.
+  // Done means nobody waits for an answer: your team replied, for example.
   const conversation = await segmentflow.conversations.get({ id });
   if (conversation.spam || conversation.status === "done") {
     return new Response(null, { status: 204 });
   }
 
+  // `autoReply` is false for bulk mail, such as a newsletter. This header shows it.
   const answersEmailId = event.data.receivedEmailId;
+  const email = conversation.emails.find((item) => item.id === answersEmailId);
+  const precedence = email?.headers.find((header) => header.name.toLowerCase() === "precedence");
+  if (["bulk", "junk", "list"].includes(precedence?.value.trim().toLowerCase() ?? "")) {
+    return new Response(null, { status: 204 });
+  }
+
   try {
     await segmentflow.conversations.reply(
       { id, text: await writeAnswer(conversation), answersEmailId },
       { idempotencyKey: `reply-${answersEmailId}` },
     );
   } catch (error) {
-    // The customer has written again, or this email already has its answer.
-    if (!(error instanceof Segmentflow.ConflictError)) throw error;
+    if (error instanceof Segmentflow.UnprocessableEntityError) {
+      // It can't be answered. Log why: it may be something to fix, such as a domain.
+      console.warn(`No reply to Conversation ${id}:`, error.body.details?.reason);
+    } else if (!(error instanceof Segmentflow.ConflictError)) {
+      throw error;
+    }
+    // ConflictError: the customer has written again, or this email has its answer.
   }
   return new Response(null, { status: 204 });
 }
@@ -833,7 +845,10 @@ and moves the Conversation to Done. You can't set the recipient, the sender or
 the subject. With `answersEmailId`, the email you read, it throws
 `ConflictError` and sends nothing when the customer has written again since.
 A Conversation that can't be answered throws `UnprocessableEntityError`, with
-the cause in `error.body.details.reason`, such as `spam` or `auto_reply`.
+the cause in `error.body.details.reason`, such as `spam` or `auto_reply`. The
+example logs it and answers `204`, so the webhook isn't sent again; the
+Conversation keeps its status in the Inbox. Watch for `domain_not_verified`:
+verify the domain, then answer the Conversation from the Inbox.
 
 Like `emails.send`, every call carries an idempotency key. Pass your own, as
 above, so a repeated webhook doesn't answer the customer twice.
