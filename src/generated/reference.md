@@ -1447,7 +1447,7 @@ await client.catalogProducts.batchArchive({
 <dl>
 <dd>
 
-Get all templates for the organization
+Get the organization's email templates
 </dd>
 </dl>
 </dd>
@@ -3124,7 +3124,7 @@ await client.domains.verifyReceiving({
 <dl>
 <dd>
 
-The organization's SenderProfiles: who its emails come from. Filter by `channel`. With `includeSegmentflowTestSenders`, the read-only Segmentflow Test Senders, usable for test sends only, come last.
+The organization's SenderProfiles: who its emails come from. Lists Email senders unless `channel` names another. With `includeSegmentflowTestSenders`, the read-only Segmentflow Test Senders, usable for test sends only, come last.
 </dd>
 </dl>
 </dd>
@@ -3187,7 +3187,7 @@ await client.senderProfiles.list();
 <dl>
 <dd>
 
-Creates a SenderProfile. An Email sender needs `domainId` and a `fromEmail` on that Sending Domain, and its `purpose` must fit the domain's purpose label. `isDefault` makes it the channel's default sender.
+Creates an Email SenderProfile. It needs `domainId` and a `fromEmail` on that Sending Domain, and its `purpose` must fit the domain's purpose label. `isDefault` makes it the channel's default sender.
 </dd>
 </dl>
 </dd>
@@ -3744,6 +3744,268 @@ await client.mailboxes.update({
 <dd>
 
 **requestOptions:** `MailboxesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Conversations
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">list</a>({ ...params }) -> Segmentflow.ExternalConversationListResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+The email threads in your Mailboxes, newest first, with cursor paging. Filter by Mailbox, status, spam or Profile, or search senders and subjects. Mailboxes with their inbox off are included.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversations.list();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.ListConversationsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">get</a>({ ...params }) -> Segmentflow.ExternalConversation</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+One Conversation with the customer's emails and your store's replies, each oldest first. An email has its text, sanitized HTML, sender checks, spam verdict, attachments and a download link for the original message. A reply has its text, who sent it and its delivery. Reading a Conversation doesn't mark it read.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversations.get({
+    id: "id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.GetConversationsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">update</a>({ ...params }) -> Segmentflow.ExternalConversationSummary</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Mark as done or as needing a reply, move to spam or out of it, or mark read or unread for the whole organization. Fields left out stay as they are.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversations.update({
+    id: "id"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.UpdateConversationsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.conversations.<a href="/src/api/resources/conversations/client/Client.ts">reply</a>({ ...params }) -> Segmentflow.ExternalConversationReply</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends a plain-text reply to the customer, as a reply from the Inbox is sent: from the Mailbox's address, in its Reply Design, with its sign-off and the quoted email, in the same thread. The Conversation moves to Done, and the Inbox shows the reply as sent through the API with the key's name. You can't set the recipient, the sender or the subject. A reply is transactional: no unsubscribe link and no tracking. It counts toward the monthly email allowance and waits while the organization's email is paused or held.
+
+Refused with status 409 when the customer has written again since `answersEmailId`, and with status 422 and a `details.reason` when the Conversation can't be answered: `auto_reply` (an automatic email, which only a Member can answer), `email_not_in_conversation`, `spam`, `mailbox_deleted`, `no_email`, `domain_not_verified` (with `details.domainToVerify`), `recipient_erased` or `empty_text`. Nothing is sent then, and the same key can be used again. An API Key made for an AI assistant can't reply: it gets 403 AI_ASSISTANT_KEY_CANNOT_SEND.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.conversations.reply({
+    id: "id",
+    text: "text"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.ReplyToConversationRequestInput` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ConversationsClient.IdempotentRequestOptions` 
     
 </dd>
 </dl>

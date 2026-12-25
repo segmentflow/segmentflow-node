@@ -7,6 +7,7 @@ import type * as Segmentflow from "../../../../index.js";
  *     {}
  */
 export interface ListSenderProfilesRequest {
+    /** The channel to list. Defaults to Email. */
     channel?: Segmentflow.ListSenderProfilesRequestChannel;
     includeSegmentflowTestSenders?: Segmentflow.ListSenderProfilesRequestIncludeSegmentflowTestSenders;
 }

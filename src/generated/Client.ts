@@ -2,6 +2,7 @@
 
 import { BrandKitsClient } from "./api/resources/brandKits/client/Client.js";
 import { CatalogProductsClient } from "./api/resources/catalogProducts/client/Client.js";
+import { ConversationsClient } from "./api/resources/conversations/client/Client.js";
 import { DomainsClient } from "./api/resources/domains/client/Client.js";
 import { EmailsClient } from "./api/resources/emails/client/Client.js";
 import { EventsClient } from "./api/resources/events/client/Client.js";
@@ -36,6 +37,7 @@ export class SegmentflowClient {
     protected _domains: DomainsClient | undefined;
     protected _senderProfiles: SenderProfilesClient | undefined;
     protected _mailboxes: MailboxesClient | undefined;
+    protected _conversations: ConversationsClient | undefined;
 
     constructor(options: SegmentflowClient.Options) {
         this._options = normalizeClientOptionsWithAuth(options);
@@ -87,6 +89,10 @@ export class SegmentflowClient {
 
     public get mailboxes(): MailboxesClient {
         return (this._mailboxes ??= new MailboxesClient(this._options));
+    }
+
+    public get conversations(): ConversationsClient {
+        return (this._conversations ??= new ConversationsClient(this._options));
     }
 
     /**

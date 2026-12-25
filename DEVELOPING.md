@@ -17,13 +17,13 @@ pnpm build   # tsdown, then publint and attw on the package
 
 - `src/generated/` is the API client that Fern generates from
   `fern/openapi.json`. Never edit it by hand.
-- `src/client.ts`, `src/emails-client.ts`, `src/events-client.ts`,
-  `src/forms-client.ts`, `src/journeys-client.ts`, `src/templates-client.ts`,
-  `src/jsx-email.ts`, `src/react-email.ts`, `src/placeholders.ts`,
-  `src/webhooks.ts` and `src/index.ts` are the hand-written wrapper customers
+- `src/client.ts`, `src/conversations-client.ts`, `src/emails-client.ts`,
+  `src/events-client.ts`, `src/forms-client.ts`, `src/journeys-client.ts`,
+  `src/templates-client.ts`, `src/jsx-email.ts`, `src/react-email.ts`,
+  `src/placeholders.ts`, `src/webhooks.ts` and `src/index.ts` are the hand-written wrapper customers
   use: the API key from `SEGMENTFLOW_API_KEY`, the browser guard, automatic
-  idempotency keys on `emails.send`, `forms.submit`, `events.track` and
-  `journeys.trigger`, `emails.sendJsxEmail` and `sendReactEmail`,
+  idempotency keys on `emails.send`, `conversations.reply`, `forms.submit`,
+  `events.track` and `journeys.trigger`, `emails.sendJsxEmail` and `sendReactEmail`,
   `templates.uploadJsxEmail` and `uploadReactEmail`, and `webhooks.verify`.
 
 ## Uploaded Templates

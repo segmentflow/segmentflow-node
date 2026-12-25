@@ -20,12 +20,13 @@ checkout), whose `segmentflow-sdks` skill covers the full workflow.
 - **Keep the Python SDK in step.** `fern/openapi-overrides.yml` and
   `fern/openapi-overlay.yml` are identical in both repositories; change them
   together, with the same operation names.
-- **The hand-written wrapper is `src/client.ts`, `src/emails-client.ts`,
+- **The hand-written wrapper is `src/client.ts`,
+  `src/conversations-client.ts`, `src/emails-client.ts`,
   `src/events-client.ts`, `src/forms-client.ts`, `src/journeys-client.ts`,
   `src/templates-client.ts`, `src/jsx-email.ts`, `src/react-email.ts`,
   `src/placeholders.ts`, `src/webhooks.ts`, `src/index.ts`.** Keep: API key
   from `SEGMENTFLOW_API_KEY`, the browser guard, an idempotency key on every
-  send, Form sign-up, `events.track` and `journeys.trigger`,
+  send, `conversations.reply`, Form sign-up, `events.track` and `journeys.trigger`,
   `emails.sendJsxEmail` / `sendReactEmail`, `templates.uploadJsxEmail` /
   `uploadReactEmail` (render locally; `src/placeholders.ts` matches the API's
   placeholder scan), `webhooks.verify` on Web Crypto only (it must run on
