@@ -14,6 +14,7 @@ export interface CreateTemplatesRequest {
     id?: string;
     name: string;
     key?: string | null;
+    /** The template's channel. Only Email templates can be made. */
     type: string;
     definition?: CreateTemplatesRequest.Definition;
     senderProfileId?: string | null;

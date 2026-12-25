@@ -255,10 +255,14 @@ describe("typed events", () => {
 });
 
 describe("answering email you receive", () => {
-  it("verifies email.received, reads the email and replies with inReplyTo", async () => {
+  async function verifyReceived(
+    change: (mailbox: { conversationId?: string }) => void = () => {},
+  ) {
     vi.useFakeTimers({ now: signed.timestamp * 1000 });
-    const sample = samples.find((candidate) => candidate.type === "email.received");
-    if (!sample) throw new Error("The samples lost email.received");
+    const found = samples.find((candidate) => candidate.type === "email.received");
+    if (!found) throw new Error("The samples lost email.received");
+    const sample = structuredClone(found);
+    for (const mailbox of sample.data.mailboxes ?? []) change(mailbox);
     const body = JSON.stringify(sample);
     const signature = await signWebhook({ ...signed, id: sample.id, body });
     const event = await verifyWebhook(
@@ -267,6 +271,28 @@ describe("answering email you receive", () => {
       { secret: signed.secret },
     );
     if (event.type !== "email.received") throw new Error("Wrong event type");
+    return event;
+  }
+
+  it("types the Conversation each Mailbox filed the email in", async () => {
+    const event = await verifyReceived();
+    const conversationId: string | null | undefined =
+      event.data.mailboxes[0]?.conversationId;
+
+    expect(conversationId).toBe("00000000-0000-4000-8000-000000000504");
+  });
+
+  it("verifies an event recorded before conversationId was added", async () => {
+    const event = await verifyReceived((mailbox) => {
+      delete mailbox.conversationId;
+    });
+
+    expect(event.data.mailboxes[0]?.tag).toBe("order-1042");
+    expect(event.data.mailboxes[0]?.conversationId).toBeUndefined();
+  });
+
+  it("verifies email.received, reads the email and replies with inReplyTo", async () => {
+    const event = await verifyReceived();
     expect(event.data.mailboxes[0]?.tag).toBe("order-1042");
     expect(event.data.mailboxes[0]?.mailbox?.name).toBe("reply");
     const receivedEmailId = event.data.receivedEmailId;

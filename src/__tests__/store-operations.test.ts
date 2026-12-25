@@ -6,6 +6,9 @@ const API = "https://api.segmentflow.ai/api/v1";
 const PRODUCT_ID = "018f7a35-6666-7666-8666-666666666666";
 const PROFILE_ID = "018f7a35-5555-7555-8555-555555555555";
 const ENROLLMENT_ID = "018f7a35-7777-7777-8777-777777777777";
+const CONVERSATION_ID = "018f7a35-8888-7888-8888-888888888888";
+const RECEIVED_EMAIL_ID = "018f7a35-9999-7999-8999-999999999999";
+const MAILBOX_ID = "018f7a35-4444-7444-8444-444444444444";
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -221,9 +224,56 @@ const calls: Call[] = [
     method: "GET",
     path: "/catalog-products/unmatched-order-items",
   },
+  {
+    name: "conversations.list",
+    run: (client) =>
+      client.conversations.list({
+        status: "needs_reply",
+        spam: "exclude",
+        mailboxId: MAILBOX_ID,
+        profileId: PROFILE_ID,
+        search: "order 1042",
+        cursor: "next-page",
+        limit: 50,
+      }),
+    method: "GET",
+    path: `/conversations?limit=50&cursor=next-page&mailboxId=${MAILBOX_ID}&status=needs_reply&spam=exclude&search=order%201042&profileId=${PROFILE_ID}`,
+  },
+  {
+    name: "conversations.get",
+    run: (client) => client.conversations.get({ id: CONVERSATION_ID }),
+    method: "GET",
+    path: `/conversations/${CONVERSATION_ID}`,
+  },
+  {
+    name: "conversations.update",
+    run: (client) =>
+      client.conversations.update({
+        id: CONVERSATION_ID,
+        status: "done",
+        spam: false,
+        read: true,
+      }),
+    method: "PATCH",
+    path: `/conversations/${CONVERSATION_ID}`,
+    body: { status: "done", spam: false, read: true },
+  },
+  {
+    name: "conversations.reply",
+    run: (client) =>
+      client.conversations.reply({
+        id: CONVERSATION_ID,
+        text: "It ships today.",
+        answersEmailId: RECEIVED_EMAIL_ID,
+      }),
+    method: "POST",
+    path: `/conversations/${CONVERSATION_ID}/replies`,
+    body: { text: "It ships today.", answersEmailId: RECEIVED_EMAIL_ID },
+    idempotent: true,
+  },
 ];
 
-describe("store and Journey operations", () => {
+describe("store, Journey and Conversation operations", () => {
   it.each(calls)(
     "$name sends the request the API expects",
     async ({ run, method, path, body, idempotent }) => {
@@ -255,7 +305,7 @@ describe("store and Journey operations", () => {
   );
 });
 
-describe("idempotency keys on events.track and journeys.trigger", () => {
+describe("idempotency keys on events.track, journeys.trigger and conversations.reply", () => {
   const event = { event: "trial.started", profile: { email: "a@example.com" } };
   const trigger = {
     journeyKey: "onboarding",
@@ -272,6 +322,14 @@ describe("idempotency keys on events.track and journeys.trigger", () => {
       run: (client: SegmentflowClient, idempotencyKey?: string) =>
         client.journeys.trigger(
           trigger,
+          idempotencyKey ? { idempotencyKey } : {},
+        ),
+    },
+    {
+      name: "conversations.reply",
+      run: (client: SegmentflowClient, idempotencyKey?: string) =>
+        client.conversations.reply(
+          { id: CONVERSATION_ID, text: "It ships today." },
           idempotencyKey ? { idempotencyKey } : {},
         ),
     },
@@ -318,6 +376,27 @@ describe("catalog product IDs", () => {
       `${API}/catalog-products/by-external-id/MUG%2F1%23red%20%3F`,
       `${API}/catalog-products/by-external-id/MUG%2F1%23red%20%3F/archive`,
     ]);
+  });
+});
+
+describe("replies the API refuses", () => {
+  it("throws ConflictError without a retry when the customer has written again", async () => {
+    const { client, requests } = setup(
+      response(409, {
+        errorCode: "CONFLICT",
+        message: "The customer has written again.",
+        details: { reason: "conversation_changed" },
+      }),
+    );
+
+    await expect(
+      client.conversations.reply({
+        id: CONVERSATION_ID,
+        text: "It ships today.",
+        answersEmailId: RECEIVED_EMAIL_ID,
+      }),
+    ).rejects.toBeInstanceOf(Segmentflow.ConflictError);
+    expect(requests()).toHaveLength(1);
   });
 });
 

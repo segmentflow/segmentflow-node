@@ -22,7 +22,7 @@ export interface EmailReceivedWebhookData {
     profileId: string | null;
     /** The Message this email answers: a Broadcast, Newsletter issue or Journey email SegmentFlow.ai sent, named by its In-Reply-To or References. Null otherwise. */
     repliesTo: string | null;
-    /** Each Mailbox the email reached, with the address it arrived at and the address's tag. A Mailbox with its inbox off is listed too. */
+    /** Each Mailbox the email reached, with the address it arrived at, the address's tag and the Conversation it belongs to there. A Mailbox with its inbox off is listed too. */
     mailboxes: EmailReceivedWebhookData.Mailboxes.Item[];
     attachments: EmailReceivedWebhookData.Attachments.Item[];
 }
@@ -38,6 +38,8 @@ export namespace EmailReceivedWebhookData {
             address: string;
             /** What followed the + in the address, as the sender wrote it, such as `abc123` in `reply+abc123@`. Null without one. Put your own token there to match a reply to what it answers. */
             tag: string | null;
+            /** The Conversation the email belongs to in this Mailbox: the same ID for every email in one thread, and for two addresses of one Mailbox. Null only when `mailbox` is null. Absent from events recorded before the field was added. */
+            conversationId?: (string | null) | undefined;
         }
 
         export namespace Item {

@@ -58,6 +58,7 @@ export const SegmentflowErrorCode = {
     TemplateRestyleTemplatesChanged: "TEMPLATE_RESTYLE_TEMPLATES_CHANGED",
     FormNotDeployed: "FORM_NOT_DEPLOYED",
     FormNotPublished: "FORM_NOT_PUBLISHED",
+    CaptchaRequired: "CAPTCHA_REQUIRED",
     ProfileNotFound: "PROFILE_NOT_FOUND",
     ProfileSubscriptionGroupNotFound: "PROFILE_SUBSCRIPTION_GROUP_NOT_FOUND",
     ProfileTraitsWriteUnsupported: "PROFILE_TRAITS_WRITE_UNSUPPORTED",

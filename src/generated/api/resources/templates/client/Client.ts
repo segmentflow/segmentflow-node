@@ -28,7 +28,7 @@ export class TemplatesClient {
     }
 
     /**
-     * Get all templates for the organization
+     * Get the organization's email templates
      *
      * @param {Segmentflow.ListTemplatesRequest} request
      * @param {TemplatesClient.RequestOptions} requestOptions - Request-specific configuration.
