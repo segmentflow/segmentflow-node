@@ -123,7 +123,144 @@ it("deletes a single unused group with an empty response", async () => {
   });
 });
 
+const CONTENT_ID = "018f7a35-1111-7111-8111-111111111111";
 const calls: Call[] = [
+  {
+    name: "templates.duplicate",
+    method: "POST",
+    path: `/templates/${CONTENT_ID}/duplicate`,
+    run: (c) =>
+      c.templates.duplicate({ id: CONTENT_ID, body: { name: "Copy" } }),
+    body: { name: "Copy" },
+  },
+  {
+    name: "templates.archive",
+    method: "POST",
+    path: `/templates/${CONTENT_ID}/archive`,
+    run: (c) => c.templates.archive({ id: CONTENT_ID }),
+  },
+  {
+    name: "templates.unarchive",
+    method: "POST",
+    path: `/templates/${CONTENT_ID}/unarchive`,
+    run: (c) => c.templates.unarchive({ id: CONTENT_ID }),
+  },
+  {
+    name: "templates.assignTemplateGroup",
+    method: "PUT",
+    path: `/templates/${CONTENT_ID}/template-group`,
+    run: (c) =>
+      c.templates.assignTemplateGroup({ id: CONTENT_ID, assignment: null }),
+    body: { assignment: null },
+  },
+  {
+    name: "brandKits.clear",
+    method: "POST",
+    path: `/brand-kit/${CONTENT_ID}/clear`,
+    run: (c) => c.brandKits.clear({ brandId: CONTENT_ID }),
+  },
+  {
+    name: "brandKits.setDefault",
+    method: "POST",
+    path: `/brand-kit/${CONTENT_ID}/set-default`,
+    run: (c) => c.brandKits.setDefault({ brandId: CONTENT_ID }),
+  },
+  {
+    name: "brandKits.extractFromWebsite",
+    method: "POST",
+    path: "/brand-kit/extract",
+    run: (c) =>
+      c.brandKits.extractFromWebsite({ websiteUrl: "https://example.com" }),
+    body: { websiteUrl: "https://example.com" },
+  },
+  {
+    name: "assets.list",
+    method: "GET",
+    path: "/assets",
+    run: (c) => c.assets.list(),
+  },
+  {
+    name: "assets.create",
+    method: "POST",
+    path: "/assets",
+    run: (c) =>
+      c.assets.create({
+        filename: "hero.png",
+        contentType: "image/png",
+        size: 512,
+        s3Key: "upload/hero.png",
+      }),
+    body: {
+      filename: "hero.png",
+      contentType: "image/png",
+      size: 512,
+      s3Key: "upload/hero.png",
+    },
+  },
+  {
+    name: "assets.getUploadUrl",
+    method: "POST",
+    path: "/assets/upload-url",
+    run: (c) =>
+      c.assets.getUploadUrl({
+        filename: "hero.png",
+        contentType: "image/png",
+        size: 512,
+      }),
+    body: { filename: "hero.png", contentType: "image/png", size: 512 },
+  },
+  {
+    name: "assets.requestUpload",
+    method: "POST",
+    path: "/assets/upload-request",
+    run: (c) =>
+      c.assets.requestUpload({
+        filename: "hero.png",
+        contentType: "image/png",
+        size: 512,
+      }),
+    body: { filename: "hero.png", contentType: "image/png", size: 512 },
+  },
+  {
+    name: "assets.finalize",
+    method: "POST",
+    path: `/assets/${CONTENT_ID}/finalize`,
+    run: (c) => c.assets.finalize({ assetId: CONTENT_ID, altText: "Tea" }),
+    body: { altText: "Tea" },
+  },
+  {
+    name: "assets.updateMetadata",
+    method: "PATCH",
+    path: `/assets/${CONTENT_ID}`,
+    run: (c) => c.assets.updateMetadata({ id: CONTENT_ID, tags: ["tea"] }),
+    body: { tags: ["tea"] },
+  },
+  {
+    name: "assets.enrich",
+    method: "POST",
+    path: `/assets/${CONTENT_ID}/enrich`,
+    run: (c) => c.assets.enrich({ id: CONTENT_ID }),
+  },
+  {
+    name: "assets.bulkEnrich",
+    method: "POST",
+    path: "/assets/enrich",
+    run: (c) => c.assets.bulkEnrich({ ids: [CONTENT_ID] }),
+    body: { ids: [CONTENT_ID] },
+  },
+  {
+    name: "assets.delete",
+    method: "DELETE",
+    path: `/assets/${CONTENT_ID}`,
+    run: (c) => c.assets.delete({ id: CONTENT_ID }),
+  },
+  {
+    name: "backgroundJobs.status",
+    method: "GET",
+    path: "/background-jobs/job-1/status",
+    run: (c) => c.backgroundJobs.status({ workflowId: "job-1" }),
+  },
+
   {
     name: "segments.get",
     run: (client) => client.segments.get({ segmentKey: "vip" }),
@@ -480,6 +617,56 @@ describe("idempotency keys on events.track, journeys.trigger and conversations.r
       expect(keys[2]).not.toBe(keys[0]);
     },
   );
+});
+
+describe("public content", () => {
+  it("uses the issued asset ID when finalizing an upload", async () => {
+    const file = { filename: "hero.png", contentType: "image/png", size: 512 };
+    const asset = {
+      ...file,
+      id: CONTENT_ID,
+      url: "https://cdn.example.com/hero.png",
+      width: 64,
+      height: 64,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    };
+    const { client, requests } = setup(
+      response(200, {
+        assetId: CONTENT_ID,
+        uploadUrl: "https://upload.example.com/hero.png",
+        headers: { "content-type": file.contentType },
+        expiresAt: "2026-12-01T00:15:00.000Z",
+      }),
+      response(201, { asset }),
+    );
+
+    const upload = await client.assets.requestUpload(file);
+    expect(upload.headers["content-type"]).toBe("image/png");
+    const saved = await client.assets.finalize({ assetId: upload.assetId });
+    expect(saved.asset.url).toBe(asset.url);
+    expect(requests()[1]?.url).toBe(`${API}/assets/${CONTENT_ID}/finalize`);
+  });
+
+  it("checks a Brand Kit extraction without starting another workflow", async () => {
+    const workflowId = "brand:extract-1";
+    const { client, requests } = setup(
+      response(202, { success: true, workflowId, message: "Started" }),
+      response(200, {
+        workflowId,
+        workflowType: "brandKitExtraction",
+        status: "RUNNING",
+        startTime: "2026-12-01T00:00:00.000Z",
+      }),
+    );
+
+    const job = await client.brandKits.extractFromWebsite({
+      websiteUrl: "https://shop.example.com",
+    });
+    const status = await client.backgroundJobs.status({ workflowId: job.workflowId });
+    expect(status.status).toBe("RUNNING");
+    expect(requests().map(({ method }) => method)).toEqual(["POST", "GET"]);
+    expect(requests()[1]?.url).toBe(`${API}/background-jobs/brand%3Aextract-1/status`);
+  });
 });
 
 describe("catalog product IDs", () => {

@@ -524,6 +524,183 @@ export class BrandKitsClient {
     }
 
     /**
+     * @param {Segmentflow.ClearBrandKitsRequest} request
+     * @param {BrandKitsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.brandKits.clear({
+     *         brandId: "brandId"
+     *     })
+     */
+    public clear(
+        request: Segmentflow.ClearBrandKitsRequest,
+        requestOptions?: BrandKitsClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.ClearBrandKitsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__clear(request, requestOptions));
+    }
+
+    private async __clear(
+        request: Segmentflow.ClearBrandKitsRequest,
+        requestOptions?: BrandKitsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.ClearBrandKitsResponse>> {
+        const { brandId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/brand-kit/${core.url.encodePathParam(brandId, errors.SegmentflowError)}/clear`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return { data: _response.body as Segmentflow.ClearBrandKitsResponse, rawResponse: _response.rawResponse };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v1/brand-kit/{brandId}/clear",
+        );
+    }
+
+    /**
+     * @param {Segmentflow.SetDefaultBrandKitsRequest} request
+     * @param {BrandKitsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.brandKits.setDefault({
+     *         brandId: "brandId"
+     *     })
+     */
+    public setDefault(
+        request: Segmentflow.SetDefaultBrandKitsRequest,
+        requestOptions?: BrandKitsClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.SetDefaultBrandKitsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__setDefault(request, requestOptions));
+    }
+
+    private async __setDefault(
+        request: Segmentflow.SetDefaultBrandKitsRequest,
+        requestOptions?: BrandKitsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.SetDefaultBrandKitsResponse>> {
+        const { brandId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/brand-kit/${core.url.encodePathParam(brandId, errors.SegmentflowError)}/set-default`,
+            ),
+            method: "POST",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Segmentflow.SetDefaultBrandKitsResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 404:
+                    throw new Segmentflow.NotFoundError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "POST",
+            "/api/v1/brand-kit/{brandId}/set-default",
+        );
+    }
+
+    /**
      * Query step-level progress for the brand kit extraction workflow. Returns the current step, completed steps, and completion/failure state. Falls back to a DB-derived summary when the workflow has completed and no longer exists in Temporal.
      *
      * @param {Segmentflow.ExtractionProgressBrandKitsRequest} request
@@ -704,5 +881,95 @@ export class BrandKitsClient {
             "POST",
             "/api/v1/brand-kit/{brandId}/extract",
         );
+    }
+
+    /**
+     * @param {Segmentflow.ExtractFromWebsiteBrandKitsRequest} request
+     * @param {BrandKitsClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.BadRequestError}
+     * @throws {@link Segmentflow.ForbiddenError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.brandKits.extractFromWebsite({
+     *         websiteUrl: "websiteUrl"
+     *     })
+     */
+    public extractFromWebsite(
+        request: Segmentflow.ExtractFromWebsiteBrandKitsRequest,
+        requestOptions?: BrandKitsClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.ExtractFromWebsiteBrandKitsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__extractFromWebsite(request, requestOptions));
+    }
+
+    private async __extractFromWebsite(
+        request: Segmentflow.ExtractFromWebsiteBrandKitsRequest,
+        requestOptions?: BrandKitsClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.ExtractFromWebsiteBrandKitsResponse>> {
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                "api/v1/brand-kit/extract",
+            ),
+            method: "POST",
+            headers: _headers,
+            contentType: "application/json",
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            requestType: "json",
+            body: mergeAdditionalBodyParameters(request, requestOptions?.additionalBodyParameters),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Segmentflow.ExtractFromWebsiteBrandKitsResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 400:
+                    throw new Segmentflow.BadRequestError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 403:
+                    throw new Segmentflow.ForbiddenError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(_response.error, _response.rawResponse, "POST", "/api/v1/brand-kit/extract");
     }
 }

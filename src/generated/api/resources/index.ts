@@ -1,3 +1,9 @@
+export * from "./assets/client/requests/index.js";
+export * as assets from "./assets/index.js";
+export * from "./assets/types/index.js";
+export * from "./backgroundJobs/client/requests/index.js";
+export * as backgroundJobs from "./backgroundJobs/index.js";
+export * from "./backgroundJobs/types/index.js";
 export * from "./brandKits/client/requests/index.js";
 export * as brandKits from "./brandKits/index.js";
 export * from "./brandKits/types/index.js";

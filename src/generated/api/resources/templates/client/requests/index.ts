@@ -1,7 +1,11 @@
+export type { ArchiveTemplatesRequest } from "./ArchiveTemplatesRequest.js";
+export type { AssignTemplateGroupTemplatesRequest } from "./AssignTemplateGroupTemplatesRequest.js";
 export { CreateTemplatesRequest } from "./CreateTemplatesRequest.js";
 export type { DeleteTemplatesRequest } from "./DeleteTemplatesRequest.js";
+export type { DuplicateTemplatesRequest } from "./DuplicateTemplatesRequest.js";
 export type { GetByKeyTemplatesRequest } from "./GetByKeyTemplatesRequest.js";
 export type { GetTemplatesRequest } from "./GetTemplatesRequest.js";
 export type { ListTemplatesRequest } from "./ListTemplatesRequest.js";
+export type { UnarchiveTemplatesRequest } from "./UnarchiveTemplatesRequest.js";
 export { UpdateTemplatesRequest } from "./UpdateTemplatesRequest.js";
 export { UploadTemplatesRequest } from "./UploadTemplatesRequest.js";

@@ -94,6 +94,42 @@ await segmentflow.templates.update({
 Reload before retrying a stale edit. `templates.delete({ id })` fails with
 a conflict if the Template is still in use.
 
+## Upload public assets and check jobs
+
+With SDK 0.17.0 or later, use `assets:write` to publish marketing files.
+Keep the upload URL private and use the returned headers for the PUT.
+Use the final `asset.url` in an email. Never publish customer files here.
+
+```ts
+import { readFile } from "node:fs/promises";
+
+const bytes = await readFile("hero.png");
+const upload = await segmentflow.assets.requestUpload({
+  filename: "hero.png",
+  contentType: "image/png",
+  size: bytes.length,
+});
+const put = await fetch(upload.uploadUrl, {
+  method: "PUT",
+  headers: upload.headers,
+  body: bytes,
+});
+if (!put.ok) throw new Error(`Upload failed (${put.status})`);
+const { asset } = await segmentflow.assets.finalize({
+  assetId: upload.assetId,
+  altText: "Our spring collection",
+});
+```
+
+To analyze an image, call `const job = await segmentflow.assets.enrich({ id: asset.id })`.
+This can use AI Credits. Check the job with `background-jobs:read` and
+`await segmentflow.backgroundJobs.status({ workflowId: job.workflowId })`.
+
+Use `templates.duplicate({ id: saved.id, body: { name: "Reminder copy" } })`,
+`assignTemplateGroup`, `archive` and `unarchive` to manage editable Templates.
+`brandKits.setDefault` selects a kit, `clear` removes its settings and
+`extractFromWebsite` starts extraction without an explicit kit ID.
+
 ## Edit a Profile and preview a matching Template
 
 Read a Profile and its properties with `profiles.get({ profileId })`. Use
