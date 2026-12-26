@@ -1,3 +1,4 @@
+import { BroadcastsClient } from "./broadcasts-client";
 import { ConversationsClient } from "./conversations-client";
 import { EmailsClient } from "./emails-client";
 import { EventsClient } from "./events-client";
@@ -48,6 +49,7 @@ function isBrowser(): boolean {
  * ```
  */
 export class SegmentflowClient extends GeneratedClient {
+  private broadcastsClient: BroadcastsClient | undefined;
   private conversationsClient: ConversationsClient | undefined;
   private emailsClient: EmailsClient | undefined;
   private eventsClient: EventsClient | undefined;
@@ -77,6 +79,11 @@ export class SegmentflowClient extends GeneratedClient {
       apiKey,
       headers: { "X-Segmentflow-Sdk": `node/${SDK_VERSION}`, ...rest.headers },
     });
+  }
+
+  public override get broadcasts(): BroadcastsClient {
+    this.broadcastsClient ??= new BroadcastsClient(this._options);
+    return this.broadcastsClient;
   }
 
   public override get conversations(): ConversationsClient {

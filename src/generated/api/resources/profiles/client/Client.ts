@@ -753,4 +753,93 @@ export class ProfilesClient {
             "/api/v1/profiles/{profileId}/properties",
         );
     }
+
+    /**
+     * Get subscription group statuses for a Profile
+     *
+     * @param {Segmentflow.GetSubscriptionsProfilesRequest} request
+     * @param {ProfilesClient.RequestOptions} requestOptions - Request-specific configuration.
+     *
+     * @throws {@link Segmentflow.UnauthorizedError}
+     * @throws {@link Segmentflow.TooManyRequestsError}
+     * @throws {@link Segmentflow.InternalServerError}
+     * @throws {@link errors.SegmentflowError}
+     * @throws {@link errors.SegmentflowTimeoutError}
+     *
+     * @example
+     *     await client.profiles.getSubscriptions({
+     *         profileId: "profileId"
+     *     })
+     */
+    public getSubscriptions(
+        request: Segmentflow.GetSubscriptionsProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): core.HttpResponsePromise<Segmentflow.ControlProfileSubscriptionsResponse> {
+        return core.HttpResponsePromise.fromPromise(this.__getSubscriptions(request, requestOptions));
+    }
+
+    private async __getSubscriptions(
+        request: Segmentflow.GetSubscriptionsProfilesRequest,
+        requestOptions?: ProfilesClient.RequestOptions,
+    ): Promise<core.WithRawResponse<Segmentflow.ControlProfileSubscriptionsResponse>> {
+        const { profileId } = request;
+        const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
+        const _headers: core.Fetcher.Args["headers"] = mergeHeaders(
+            _authRequest.headers,
+            this._options?.headers,
+            requestOptions?.headers,
+        );
+        const _response = await core.fetcher({
+            url: core.url.join(
+                (await core.Supplier.get(this._options.baseUrl)) ??
+                    (await core.Supplier.get(this._options.environment)) ??
+                    environments.SegmentflowEnvironment.Production,
+                `api/v1/profiles/${core.url.encodePathParam(profileId, errors.SegmentflowError)}/subscriptions`,
+            ),
+            method: "GET",
+            headers: _headers,
+            queryString: core.url.queryBuilder().mergeAdditional(requestOptions?.queryParams).build(),
+            timeoutMs: (requestOptions?.timeoutInSeconds ?? this._options?.timeoutInSeconds ?? 60) * 1000,
+            maxRetries: requestOptions?.maxRetries ?? this._options?.maxRetries,
+            abortSignal: requestOptions?.abortSignal,
+            fetchFn: this._options?.fetch,
+            logging: this._options.logging,
+        });
+        if (_response.ok) {
+            return {
+                data: _response.body as Segmentflow.ControlProfileSubscriptionsResponse,
+                rawResponse: _response.rawResponse,
+            };
+        }
+
+        if (_response.error.reason === "status-code") {
+            switch (_response.error.statusCode) {
+                case 401:
+                    throw new Segmentflow.UnauthorizedError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                case 429:
+                    throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
+                case 500:
+                    throw new Segmentflow.InternalServerError(
+                        _response.error.body as Segmentflow.ErrorResponse,
+                        _response.rawResponse,
+                    );
+                default:
+                    throw new errors.SegmentflowError({
+                        statusCode: _response.error.statusCode,
+                        body: _response.error.body,
+                        rawResponse: _response.rawResponse,
+                    });
+            }
+        }
+
+        return handleNonStatusCodeError(
+            _response.error,
+            _response.rawResponse,
+            "GET",
+            "/api/v1/profiles/{profileId}/subscriptions",
+        );
+    }
 }

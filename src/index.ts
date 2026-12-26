@@ -1,4 +1,5 @@
 export { SegmentflowClient, type SegmentflowClientOptions } from "./client";
+export { BroadcastsClient } from "./broadcasts-client";
 export { ConversationsClient } from "./conversations-client";
 export {
   EmailsClient,

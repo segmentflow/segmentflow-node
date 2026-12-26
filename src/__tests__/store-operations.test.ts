@@ -79,7 +79,124 @@ type Call = {
   idempotent?: true;
 };
 
+const GROUP_ID = "018f7a35-3333-7333-8333-333333333333";
+const BROADCAST_ID = "018f7a35-2222-7222-8222-222222222222";
+const scheduled = {
+  segmentKey: "vip",
+  templateKey: "launch",
+  from: "hello@example.com",
+  topicId: GROUP_ID,
+  send: true,
+  scheduledAt: "in 1 hour",
+};
+
+it("propagates the assistant key restriction on sends", async () => {
+  const { client, requests } = setup(
+    response(403, {
+      errorCode: "AI_ASSISTANT_KEY_CANNOT_SEND",
+      message: "Drafts only.",
+    }),
+  );
+  await expect(client.broadcasts.create(scheduled)).rejects.toBeInstanceOf(
+    Segmentflow.ForbiddenError,
+  );
+  expect(requests()).toHaveLength(1);
+});
+
+it("never retries a Broadcast creation on a server error", async () => {
+  const { client, requests } = setup(
+    response(500, {}),
+    response(201, { id: BROADCAST_ID }),
+  );
+  await expect(
+    client.broadcasts.create(scheduled, { maxRetries: 2 }),
+  ).rejects.toThrow();
+  expect(requests()).toHaveLength(1);
+});
+
+it("deletes a single unused group with an empty response", async () => {
+  const { client, requests } = setup(new Response(null, { status: 204 }));
+  await client.subscriptionGroups.delete({ id: GROUP_ID });
+  expect(requests()[0]).toMatchObject({
+    method: "DELETE",
+    url: `${API}/subscription-groups/${GROUP_ID}`,
+  });
+});
+
 const calls: Call[] = [
+  {
+    name: "segments.get",
+    run: (client) => client.segments.get({ segmentKey: "vip" }),
+    method: "GET",
+    path: "/segments/vip",
+  },
+  {
+    name: "segments.preview",
+    run: (client) => client.segments.preview({ segmentKey: "vip" }),
+    method: "GET",
+    path: "/segments/vip/preview",
+  },
+  {
+    name: "subscriptionGroups.list",
+    run: (client) => client.subscriptionGroups.list(),
+    method: "GET",
+    path: "/subscription-groups",
+  },
+  {
+    name: "subscriptionGroups.create",
+    run: (client) => client.subscriptionGroups.create({ name: "VIP" }),
+    method: "POST",
+    path: "/subscription-groups",
+    body: { name: "VIP" },
+  },
+  {
+    name: "subscriptionGroups.get",
+    run: (client) => client.subscriptionGroups.get({ id: GROUP_ID }),
+    method: "GET",
+    path: `/subscription-groups/${GROUP_ID}`,
+  },
+  {
+    name: "subscriptionGroups.update",
+    run: (client) =>
+      client.subscriptionGroups.update({ id: GROUP_ID, isActive: false }),
+    method: "PUT",
+    path: `/subscription-groups/${GROUP_ID}`,
+    body: { isActive: false },
+  },
+  {
+    name: "profiles.getSubscriptions",
+    run: (client) =>
+      client.profiles.getSubscriptions({ profileId: PROFILE_ID }),
+    method: "GET",
+    path: `/profiles/${PROFILE_ID}/subscriptions`,
+  },
+  {
+    name: "broadcasts.create draft",
+    run: (client) =>
+      client.broadcasts.create({ segmentKey: "vip", templateKey: "launch" }),
+    method: "POST",
+    path: "/broadcasts",
+    body: { segmentKey: "vip", templateKey: "launch" },
+  },
+  {
+    name: "broadcasts.create scheduled",
+    run: (client) => client.broadcasts.create(scheduled),
+    method: "POST",
+    path: "/broadcasts",
+    body: scheduled,
+  },
+  {
+    name: "broadcasts.get",
+    run: (client) => client.broadcasts.get({ id: BROADCAST_ID }),
+    method: "GET",
+    path: `/broadcasts/${BROADCAST_ID}`,
+  },
+  {
+    name: "broadcasts.stats",
+    run: (client) => client.broadcasts.stats({ id: BROADCAST_ID }),
+    method: "GET",
+    path: `/broadcasts/${BROADCAST_ID}/stats`,
+  },
   {
     name: "events.track",
     run: (client) =>
