@@ -52,3 +52,6 @@ export * from "./subscriptionGroups/types/index.js";
 export * from "./templates/client/requests/index.js";
 export * as templates from "./templates/index.js";
 export * from "./templates/types/index.js";
+export * from "./webhookEndpoints/client/requests/index.js";
+export * as webhookEndpoints from "./webhookEndpoints/index.js";
+export * from "./webhookEndpoints/types/index.js";

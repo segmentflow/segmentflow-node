@@ -575,6 +575,35 @@ await segmentflow.emails.batchSend({
 });
 ```
 
+## Manage webhook endpoints
+
+Available in SDK 0.18.0 or later.
+
+Reading endpoints and deliveries needs `webhooks:read`. Changes, tests and
+resends need `webhooks:write` and an owner or admin's key.
+
+```ts
+const hooks = segmentflow.webhookEndpoints;
+const endpoint = await hooks.create({
+  url: "https://example.com/events",
+  eventTypes: ["email.bounced"],
+});
+// Save endpoint.secret in your secret manager before testing.
+const endpointId = endpoint.id;
+const result = await hooks.test({ endpointId, eventType: "email.bounced" });
+const failures = await hooks.listDeliveries({ endpointId, status: "failed" });
+```
+
+Use `list`, `get`, `update` and `delete` to manage endpoints. Pass the current
+`expectedRevision` on updates. `rotateSecret` returns the new secret and
+`previousSecretExpiresAt`. Inspect attempts with `getDelivery`, replay one
+with `resendDelivery` or queue failures with `resendFailed({ endpointId, since })`
+using an ISO timestamp.
+
+Keep secrets, delivery payloads and receiver responses out of logs. A resend
+keeps the event ID. Deduplicate by that ID. The SDK never automatically
+retries webhook mutations, including secret rotation.
+
 ## Receive webhooks
 
 Segmentflow POSTs an event to your Webhook Endpoint when something happens,

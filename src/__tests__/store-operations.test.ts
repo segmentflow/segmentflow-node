@@ -124,7 +124,124 @@ it("deletes a single unused group with an empty response", async () => {
 });
 
 const CONTENT_ID = "018f7a35-1111-7111-8111-111111111111";
+const endpointId = "018f7a35-1111-7111-8111-222222222222";
+const deliveryId = "018f7a35-1111-7111-8111-333333333333";
+const hooks = "/webhook-endpoints";
+const hook = `${hooks}/${endpointId}`;
+const log = `${hook}/deliveries`;
+const destination: Segmentflow.CreateWebhookEndpointsRequest = {
+  url: "https://example.com/events",
+  eventTypes: ["email.sent"],
+};
+const since = "2026-11-20T10:00:00Z";
+
+it("does not rotate twice when the first response fails", async () => {
+  const { client, requests } = setup(response(500, {}), response(200, {}));
+  await expect(
+    client.webhookEndpoints.rotateSecret({ endpointId }, { maxRetries: 2 }),
+  ).rejects.toThrow();
+  expect(requests()).toHaveLength(1);
+});
+
+it("returns a new signing secret and accepts a bodyless delete", async () => {
+  const { client } = setup(
+    response(201, { id: endpointId, secret: "test-only" }),
+    new Response(null, { status: 204 }),
+  );
+  const created = await client.webhookEndpoints.create(destination);
+  expect(created.secret).toBe("test-only");
+  await client.webhookEndpoints.delete({ endpointId: created.id });
+});
+
 const calls: Call[] = [
+  {
+    name: "webhookEndpoints.list",
+    method: "GET",
+    path: hooks,
+    run: (c) => c.webhookEndpoints.list(),
+  },
+  {
+    name: "webhookEndpoints.create",
+    method: "POST",
+    path: hooks,
+    body: destination,
+    run: (c) => c.webhookEndpoints.create(destination),
+  },
+  {
+    name: "webhookEndpoints.get",
+    method: "GET",
+    path: hook,
+    run: (c) => c.webhookEndpoints.get({ endpointId }),
+  },
+  {
+    name: "webhookEndpoints.update",
+    method: "PATCH",
+    path: hook,
+    body: { description: null, status: "disabled", expectedRevision: 2 },
+    run: (c) =>
+      c.webhookEndpoints.update({
+        endpointId,
+        description: null,
+        status: "disabled",
+        expectedRevision: 2,
+      }),
+  },
+  {
+    name: "webhookEndpoints.delete",
+    method: "DELETE",
+    path: hook,
+    run: (c) => c.webhookEndpoints.delete({ endpointId }),
+  },
+  {
+    name: "webhookEndpoints.rotateSecret",
+    method: "POST",
+    path: hook + "/rotate-secret",
+    run: (c) => c.webhookEndpoints.rotateSecret({ endpointId }),
+  },
+  {
+    name: "webhookEndpoints.test",
+    method: "POST",
+    path: hook + "/test",
+    body: { eventType: "email.sent" },
+    run: (c) =>
+      c.webhookEndpoints.test({ endpointId, eventType: "email.sent" }),
+  },
+  {
+    name: "webhookEndpoints.listDeliveries",
+    method: "GET",
+    path:
+      log +
+      "?status=failed&eventType=email.sent&cursor=" +
+      deliveryId +
+      "&limit=5",
+    run: (c) =>
+      c.webhookEndpoints.listDeliveries({
+        endpointId,
+        status: "failed",
+        eventType: "email.sent",
+        cursor: deliveryId,
+        limit: 5,
+      }),
+  },
+  {
+    name: "webhookEndpoints.getDelivery",
+    method: "GET",
+    path: log + "/" + deliveryId,
+    run: (c) => c.webhookEndpoints.getDelivery({ endpointId, deliveryId }),
+  },
+  {
+    name: "webhookEndpoints.resendDelivery",
+    method: "POST",
+    path: log + "/" + deliveryId + "/resend",
+    run: (c) => c.webhookEndpoints.resendDelivery({ endpointId, deliveryId }),
+  },
+  {
+    name: "webhookEndpoints.resendFailed",
+    method: "POST",
+    path: log + "/resend-failed",
+    body: { since },
+    run: (c) => c.webhookEndpoints.resendFailed({ endpointId, since }),
+  },
   {
     name: "templates.duplicate",
     method: "POST",
@@ -662,10 +779,14 @@ describe("public content", () => {
     const job = await client.brandKits.extractFromWebsite({
       websiteUrl: "https://shop.example.com",
     });
-    const status = await client.backgroundJobs.status({ workflowId: job.workflowId });
+    const status = await client.backgroundJobs.status({
+      workflowId: job.workflowId,
+    });
     expect(status.status).toBe("RUNNING");
     expect(requests().map(({ method }) => method)).toEqual(["POST", "GET"]);
-    expect(requests()[1]?.url).toBe(`${API}/background-jobs/brand%3Aextract-1/status`);
+    expect(requests()[1]?.url).toBe(
+      `${API}/background-jobs/brand%3Aextract-1/status`,
+    );
   });
 });
 

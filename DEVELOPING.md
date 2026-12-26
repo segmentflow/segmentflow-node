@@ -39,6 +39,11 @@ which are dev dependencies.
 
 ## Webhooks
 
+`src/webhook-endpoints-client.ts` wraps Fern's `webhookEndpoints` resource. Keep
+automatic retries off for mutations. Repeating a rotation can invalidate the
+previous secret, and repeating a test or replay can deliver twice. Keep
+signature verification separate so receivers can use it without an API key.
+
 `src/webhooks.ts` verifies Standard Webhooks signatures with Web Crypto only
 (no `node:` imports), so it runs on Node.js 20+ and edge runtimes. Its event
 types are Fern's, generated from the spec's `WebhookEvent` component: no

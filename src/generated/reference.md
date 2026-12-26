@@ -4135,6 +4135,717 @@ await client.forms.submit({
 </dl>
 </details>
 
+## WebhookEndpoints
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">list</a>() -> Segmentflow.ListWebhookEndpointsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists the organization's webhook endpoints, oldest first, each with how many deliveries to it succeeded or failed in the last 24 hours. The signing secrets are never returned here.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.list();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">create</a>({ ...params }) -> Segmentflow.WebhookEndpointCreated</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Registers a URL to receive the listed Webhook Event types. The URL must be https:// on a public host, at most 2,048 characters, with no user name or password; its host must resolve only to public addresses. The response carries the endpoint's signing secret (`whsec_…`) once: store it to verify each request's `webhook-signature`. An organization can have 10 endpoints. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.create({
+    url: "url",
+    eventTypes: ["form.submitted"]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.CreateWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">get</a>({ ...params }) -> Segmentflow.WebhookEndpoint</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns one of the organization's webhook endpoints, without its signing secret.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.get({
+    endpointId: "endpointId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.GetWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">delete</a>({ ...params }) -> Segmentflow.DeleteWebhookEndpointsResponse | null</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deletes the endpoint. Events not yet sent to it are dropped. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.delete({
+    endpointId: "endpointId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.DeleteWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">update</a>({ ...params }) -> Segmentflow.WebhookEndpoint</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Changes the endpoint's URL, description, event types or status; fields you leave out stay as they are. Send the endpoint's `revision` as `expectedRevision` to change it only if nobody else has since; otherwise the answer is a 409 `STALE_REVISION` and nothing changes. A new URL follows the same rules as on create. `disabled` stops new deliveries and ends pending ones as failed (`endpoint_disabled`). `enabled` turns the endpoint back on, including one Segmentflow disabled automatically; it then receives only events that happen from then on. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.update({
+    endpointId: "endpointId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.UpdateWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">rotateSecret</a>({ ...params }) -> Segmentflow.WebhookEndpointSecretRotated</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Creates a new signing secret and returns it once. For 24 hours (until `previousSecretExpiresAt`) every request carries two `v1,` signatures in `webhook-signature`, one per secret, so a receiver verifies with either while you deploy the new one. After that only the new secret signs. Rotating again during the 24 hours drops the oldest secret at once. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.rotateSecret({
+    endpointId: "endpointId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.RotateSecretWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">test</a>({ ...params }) -> Segmentflow.WebhookTestEventResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends the endpoint one sample event of the given type at once, with fixed sample data and `test: true`, signed like any other event, and answers with what the endpoint answered: status, duration and up to 4 KB of the response. Any type in the catalog can be tested, whether or not the endpoint receives it, and so can a disabled endpoint. A test event is attempted once and never retried, never counts toward disabling a failing endpoint, and shows in the delivery log marked as a test. A failing endpoint is a result, not an error: the response is 200 with `status: failed`. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.test({
+    endpointId: "endpointId",
+    eventType: "form.submitted"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.TestWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">listDeliveries</a>({ ...params }) -> Segmentflow.ListDeliveriesWebhookEndpointsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists the endpoint's delivery log, newest first: each Webhook Event owed to it, with its type, event id, status, attempts and last response. Filter by `status` or `eventType`, or pass an `eventId` (the `webhook-id` your endpoint received) to find every delivery of one event. Pages with `cursor` and `limit`. Deliveries are kept for 30 days.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.listDeliveries({
+    endpointId: "endpointId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.ListDeliveriesWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">getDelivery</a>({ ...params }) -> Segmentflow.WebhookDeliveryDetail</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns one delivery with the exact body it sent and every attempt: the headers sent (all but `webhook-signature`, which isn't kept), the status, duration and up to 4 KB of each response.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.getDelivery({
+    endpointId: "endpointId",
+    deliveryId: "deliveryId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.GetDeliveryWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">resendDelivery</a>({ ...params }) -> Segmentflow.WebhookDelivery</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends the delivery's event to the endpoint again, as a new delivery with the same event id and body and a fresh signature, retried on the usual schedule. The delivery you resend keeps its own attempts. If the event is already waiting to be sent to this endpoint, that delivery is returned and nothing is added. The endpoint must be enabled; test events can't be resent. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.resendDelivery({
+    endpointId: "endpointId",
+    deliveryId: "deliveryId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.ResendDeliveryWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.webhookEndpoints.<a href="/src/api/resources/webhookEndpoints/client/Client.ts">resendFailed</a>({ ...params }) -> Segmentflow.WebhookDeliveryResendFailedResult</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Sends again every event whose delivery to the endpoint failed and was queued at or after `since`, at most 30 days ago: one new delivery per event, with the same event id and a fresh signature. Events already waiting to be sent or already delivered to this endpoint, and test events, are left out. Use it to catch up after an outage or after re-enabling an endpoint. The endpoint must be enabled. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.webhookEndpoints.resendFailed({
+    endpointId: "endpointId",
+    since: "2024-01-15T09:30:00Z"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.ResendFailedWebhookEndpointsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `WebhookEndpointsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Domains
 <details><summary><code>client.domains.<a href="/src/api/resources/domains/client/Client.ts">list</a>() -> Segmentflow.SendingDomainListResponse</code></summary>
 <dl>

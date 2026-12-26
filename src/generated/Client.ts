@@ -18,6 +18,7 @@ import { SegmentsClient } from "./api/resources/segments/client/Client.js";
 import { SenderProfilesClient } from "./api/resources/senderProfiles/client/Client.js";
 import { SubscriptionGroupsClient } from "./api/resources/subscriptionGroups/client/Client.js";
 import { TemplatesClient } from "./api/resources/templates/client/Client.js";
+import { WebhookEndpointsClient } from "./api/resources/webhookEndpoints/client/Client.js";
 import type { BaseClientOptions, BaseRequestOptions } from "./BaseClient.js";
 import { type NormalizedClientOptionsWithAuth, normalizeClientOptionsWithAuth } from "./BaseClient.js";
 import * as core from "./core/index.js";
@@ -44,6 +45,7 @@ export class SegmentflowClient {
     protected _emails: EmailsClient | undefined;
     protected _events: EventsClient | undefined;
     protected _forms: FormsClient | undefined;
+    protected _webhookEndpoints: WebhookEndpointsClient | undefined;
     protected _domains: DomainsClient | undefined;
     protected _senderProfiles: SenderProfilesClient | undefined;
     protected _mailboxes: MailboxesClient | undefined;
@@ -107,6 +109,10 @@ export class SegmentflowClient {
 
     public get forms(): FormsClient {
         return (this._forms ??= new FormsClient(this._options));
+    }
+
+    public get webhookEndpoints(): WebhookEndpointsClient {
+        return (this._webhookEndpoints ??= new WebhookEndpointsClient(this._options));
     }
 
     public get domains(): DomainsClient {

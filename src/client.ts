@@ -1,3 +1,4 @@
+import { WebhookEndpointsClient } from "./webhook-endpoints-client";
 import { BroadcastsClient } from "./broadcasts-client";
 import { ConversationsClient } from "./conversations-client";
 import { EmailsClient } from "./emails-client";
@@ -49,6 +50,7 @@ function isBrowser(): boolean {
  * ```
  */
 export class SegmentflowClient extends GeneratedClient {
+  private webhookEndpointsClient: WebhookEndpointsClient | undefined;
   private broadcastsClient: BroadcastsClient | undefined;
   private conversationsClient: ConversationsClient | undefined;
   private emailsClient: EmailsClient | undefined;
@@ -79,6 +81,11 @@ export class SegmentflowClient extends GeneratedClient {
       apiKey,
       headers: { "X-Segmentflow-Sdk": `node/${SDK_VERSION}`, ...rest.headers },
     });
+  }
+
+  public override get webhookEndpoints(): WebhookEndpointsClient {
+    this.webhookEndpointsClient ??= new WebhookEndpointsClient(this._options);
+    return this.webhookEndpointsClient;
   }
 
   public override get broadcasts(): BroadcastsClient {
