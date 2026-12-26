@@ -153,7 +153,88 @@ it("returns a new signing secret and accepts a bodyless delete", async () => {
   await client.webhookEndpoints.delete({ endpointId: created.id });
 });
 
+const requestId = "018f7a35-1111-7111-8111-444444444444";
+const privacyPath = "/privacy-requests";
+const ids = [PROFILE_ID, "018f7a35-5555-7555-8555-555555555556"];
+
+it("returns an existing export and preserves the not-ready error", async () => {
+  const { client } = setup(
+    response(202, { created: false, request: { id: requestId } }),
+    response(409, { errorCode: "CONFLICT", message: "Still running." }),
+  );
+  const result = await client.privacyRequests.createExport({
+    profileId: PROFILE_ID,
+  });
+  expect(result.created).toBe(false);
+  await expect(
+    client.privacyRequests.createDownloadLink({ requestId: result.request.id }),
+  ).rejects.toBeInstanceOf(Segmentflow.ConflictError);
+});
+
+it("does not repeat privacy mutations on an ambiguous failure", async () => {
+  const { client, requests } = setup(
+    response(500, {}),
+    response(500, {}),
+    response(500, {}),
+  );
+  const options = { maxRetries: 2 };
+  await expect(client.profiles.batchDelete({ ids }, options)).rejects.toThrow();
+  await expect(
+    client.privacyRequests.createExport({ profileId: PROFILE_ID }, options),
+  ).rejects.toThrow();
+  await expect(
+    client.privacyRequests.createDownloadLink({ requestId }, options),
+  ).rejects.toThrow();
+  expect(requests()).toHaveLength(3);
+});
+
 const calls: Call[] = [
+  {
+    name: "profiles.batchDelete",
+    method: "DELETE",
+    path: "/profiles",
+    body: { ids, mode: "remove" },
+    run: (c) => c.profiles.batchDelete({ ids, mode: "remove" }),
+  },
+  {
+    name: "profiles.batchDelete default",
+    method: "DELETE",
+    path: "/profiles",
+    body: { ids },
+    run: (c) => c.profiles.batchDelete({ ids }),
+  },
+  {
+    name: "privacyRequests.createExport",
+    method: "POST",
+    path: `${privacyPath}/exports`,
+    body: { profileId: PROFILE_ID },
+    run: (c) => c.privacyRequests.createExport({ profileId: PROFILE_ID }),
+  },
+  {
+    name: "privacyRequests.createExport by email",
+    method: "POST",
+    path: `${privacyPath}/exports`,
+    body: { email: "alex@example.com" },
+    run: (c) => c.privacyRequests.createExport({ email: "alex@example.com" }),
+  },
+  {
+    name: "privacyRequests.list",
+    method: "GET",
+    path: `${privacyPath}?cursor=${requestId}&limit=5`,
+    run: (c) => c.privacyRequests.list({ cursor: requestId, limit: 5 }),
+  },
+  {
+    name: "privacyRequests.get",
+    method: "GET",
+    path: `${privacyPath}/${requestId}`,
+    run: (c) => c.privacyRequests.get({ requestId }),
+  },
+  {
+    name: "privacyRequests.createDownloadLink",
+    method: "POST",
+    path: `${privacyPath}/${requestId}/download-link`,
+    run: (c) => c.privacyRequests.createDownloadLink({ requestId }),
+  },
   {
     name: "webhookEndpoints.list",
     method: "GET",

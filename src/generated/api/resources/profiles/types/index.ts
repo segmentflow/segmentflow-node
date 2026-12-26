@@ -1,3 +1,4 @@
+export * from "./BatchDeleteProfilesResponse.js";
 export * from "./BatchUpsertProfilesResponse.js";
 export * from "./BatchUpsertProfilesResponseResultsItem.js";
 export * from "./DeleteProfilesRequestMode.js";

@@ -178,6 +178,29 @@ whole Profile has different consequences. `profiles.delete({ profileId, mode: "r
 allows a future signup, preserving existing unsubscribes. The default mode
 `erase` permanently blocks the email address.
 
+## Privacy requests and bulk deletion
+
+Available in SDK 0.19.0 or later.
+
+Use an owner or admin's API key with `privacy-requests:write` to request an
+export and `privacy-requests:read` to check its status and get a private link.
+Pass a Profile ID or an email address, never both. Check again later if the
+request is pending or running. Links expire in five minutes.
+
+```ts
+const { request } = await segmentflow.privacyRequests.createExport({ profileId });
+const current = await segmentflow.privacyRequests.get({ requestId: request.id });
+if (current.status === "ready") {
+  const link = await segmentflow.privacyRequests.createDownloadLink({ requestId: request.id });
+  // Deliver link.url privately to the verified requester.
+}
+const page = await segmentflow.privacyRequests.list({ limit: 20 });
+```
+
+To delete 1–500 Profiles with `profiles:write`, call `profiles.batchDelete({ ids, mode: "remove" })`.
+Omitting the mode defaults to `erase`, which permanently blocks the addresses.
+The SDK disables retries for batch deletion and export mutations.
+
 ## Create and review a new email
 
 Explicit `create` mode works without a saved Template. Add

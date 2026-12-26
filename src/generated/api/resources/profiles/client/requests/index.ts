@@ -1,3 +1,4 @@
+export { BatchDeleteProfilesRequest } from "./BatchDeleteProfilesRequest.js";
 export type { BatchUpsertProfilesRequest } from "./BatchUpsertProfilesRequest.js";
 export type { DeleteProfilesRequest } from "./DeleteProfilesRequest.js";
 export type { EditPropertiesProfilesRequest } from "./EditPropertiesProfilesRequest.js";

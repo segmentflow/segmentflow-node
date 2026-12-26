@@ -1,3 +1,4 @@
+import { PrivacyRequestsClient, ProfilesClient } from "./privacy-client";
 import { WebhookEndpointsClient } from "./webhook-endpoints-client";
 import { BroadcastsClient } from "./broadcasts-client";
 import { ConversationsClient } from "./conversations-client";
@@ -50,6 +51,8 @@ function isBrowser(): boolean {
  * ```
  */
 export class SegmentflowClient extends GeneratedClient {
+  private privacyClient: PrivacyRequestsClient | undefined;
+  private profileClient: ProfilesClient | undefined;
   private webhookEndpointsClient: WebhookEndpointsClient | undefined;
   private broadcastsClient: BroadcastsClient | undefined;
   private conversationsClient: ConversationsClient | undefined;
@@ -81,6 +84,16 @@ export class SegmentflowClient extends GeneratedClient {
       apiKey,
       headers: { "X-Segmentflow-Sdk": `node/${SDK_VERSION}`, ...rest.headers },
     });
+  }
+
+  public override get privacyRequests(): PrivacyRequestsClient {
+    this.privacyClient ??= new PrivacyRequestsClient(this._options);
+    return this.privacyClient;
+  }
+
+  public override get profiles(): ProfilesClient {
+    this.profileClient ??= new ProfilesClient(this._options);
+    return this.profileClient;
   }
 
   public override get webhookEndpoints(): WebhookEndpointsClient {

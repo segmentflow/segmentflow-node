@@ -37,6 +37,12 @@ the HTML (never the renderers' plain text, which upper-cases headings) with
 the source details. The tests render real components of both libraries,
 which are dev dependencies.
 
+## Privacy requests and bulk deletion
+
+`src/privacy-client.ts` keeps bulk deletion, export creation and download
+link creation single-attempt. A duplicate export request can start a new
+export once the first finishes. Never log or persist a private download URL.
+
 ## Webhooks
 
 `src/webhook-endpoints-client.ts` wraps Fern's `webhookEndpoints` resource. Keep

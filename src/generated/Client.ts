@@ -13,6 +13,7 @@ import { FormsClient } from "./api/resources/forms/client/Client.js";
 import { JourneyEnrollmentsClient } from "./api/resources/journeyEnrollments/client/Client.js";
 import { JourneysClient } from "./api/resources/journeys/client/Client.js";
 import { MailboxesClient } from "./api/resources/mailboxes/client/Client.js";
+import { PrivacyRequestsClient } from "./api/resources/privacyRequests/client/Client.js";
 import { ProfilesClient } from "./api/resources/profiles/client/Client.js";
 import { SegmentsClient } from "./api/resources/segments/client/Client.js";
 import { SenderProfilesClient } from "./api/resources/senderProfiles/client/Client.js";
@@ -45,6 +46,7 @@ export class SegmentflowClient {
     protected _emails: EmailsClient | undefined;
     protected _events: EventsClient | undefined;
     protected _forms: FormsClient | undefined;
+    protected _privacyRequests: PrivacyRequestsClient | undefined;
     protected _webhookEndpoints: WebhookEndpointsClient | undefined;
     protected _domains: DomainsClient | undefined;
     protected _senderProfiles: SenderProfilesClient | undefined;
@@ -109,6 +111,10 @@ export class SegmentflowClient {
 
     public get forms(): FormsClient {
         return (this._forms ??= new FormsClient(this._options));
+    }
+
+    public get privacyRequests(): PrivacyRequestsClient {
+        return (this._privacyRequests ??= new PrivacyRequestsClient(this._options));
     }
 
     public get webhookEndpoints(): WebhookEndpointsClient {

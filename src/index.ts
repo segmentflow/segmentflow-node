@@ -1,4 +1,5 @@
 export { SegmentflowClient, type SegmentflowClientOptions } from "./client";
+export { PrivacyRequestsClient, ProfilesClient } from "./privacy-client";
 export { WebhookEndpointsClient } from "./webhook-endpoints-client";
 export { BroadcastsClient } from "./broadcasts-client";
 export { ConversationsClient } from "./conversations-client";

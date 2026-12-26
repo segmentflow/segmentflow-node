@@ -63,6 +63,71 @@ await client.profiles.list();
 </dl>
 </details>
 
+<details><summary><code>client.profiles.<a href="/src/api/resources/profiles/client/Client.ts">batchDelete</a>({ ...params }) -> Segmentflow.BatchDeleteProfilesResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete multiple Profiles and cascade to related tables. By default (`mode: erase`) their email addresses are blocked from coming back; `mode: remove` blocks only those of people who unsubscribed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.profiles.batchDelete({
+    ids: ["ids"]
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.BatchDeleteProfilesRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `ProfilesClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.profiles.<a href="/src/api/resources/profiles/client/Client.ts">upsert</a>({ ...params }) -> Segmentflow.UpsertProfilesResponse</code></summary>
 <dl>
 <dd>
@@ -4124,6 +4189,263 @@ await client.forms.submit({
 <dd>
 
 **requestOptions:** `FormsClient.IdempotentRequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## PrivacyRequests
+<details><summary><code>client.privacyRequests.<a href="/src/api/resources/privacyRequests/client/Client.ts">createExport</a>({ ...params }) -> Segmentflow.CreateExportPrivacyRequestsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Records an access request (GDPR Art. 15) for one Profile, found by profileId or email, and builds its data export in the background. Poll the request until its status is ready, then get a download link. Repeated requests: while the Profile already has an export pending or running, that request is returned with created false and no second export starts. Once it is ready, failed or expired, a new request starts a new export. Restricted to organization owners and admins, also while the subscription has lapsed.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.privacyRequests.createExport();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.CreateExportPrivacyRequestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PrivacyRequestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.privacyRequests.<a href="/src/api/resources/privacyRequests/client/Client.ts">list</a>({ ...params }) -> Segmentflow.ListPrivacyRequestsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Lists the organization's access (data export) and erasure requests, newest first, one page at a time. Pass nextCursor as cursor to read the next page. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.privacyRequests.list();
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.ListPrivacyRequestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PrivacyRequestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.privacyRequests.<a href="/src/api/resources/privacyRequests/client/Client.ts">get</a>({ ...params }) -> Segmentflow.GetPrivacyRequestsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns one access or erasure request of the organization with its status. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.privacyRequests.get({
+    requestId: "requestId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.GetPrivacyRequestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PrivacyRequestsClient.RequestOptions` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.privacyRequests.<a href="/src/api/resources/privacyRequests/client/Client.ts">createDownloadLink</a>({ ...params }) -> Segmentflow.CreateDownloadLinkPrivacyRequestsResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Issues a short-lived link (5 minutes) to a ready export's ZIP. Returns 409 while the export is pending or running, after it failed, once it expired (7 days after it was built), and when no data was held about the person (completed); the error's details.status says which. Returns 404 for an erasure request or another organization's request. Restricted to organization owners and admins.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```typescript
+await client.privacyRequests.createDownloadLink({
+    requestId: "requestId"
+});
+
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `Segmentflow.CreateDownloadLinkPrivacyRequestsRequest` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**requestOptions:** `PrivacyRequestsClient.RequestOptions` 
     
 </dd>
 </dl>
