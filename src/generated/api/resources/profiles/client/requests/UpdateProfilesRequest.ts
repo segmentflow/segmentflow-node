@@ -8,6 +8,10 @@
  */
 export interface UpdateProfilesRequest {
     profileId: string;
+    /** Add the first email address to a phone-only Profile without subscribing it. */
+    email?: string;
+    /** A phone number, preferably with its country code, like +37255512345. Replaces the stored number when supplied. Omit to keep it. This does not grant permission to send texts. */
+    phone?: string;
     /** BCP-47 language tag (en, et-EE). Stored normalized: a bare language gets its default region (en becomes en-US). */
     language?: string;
     /** ISO 3166-1 alpha-2 country code (EE). Stored upper case. */

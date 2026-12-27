@@ -7,8 +7,8 @@ import type * as Segmentflow from "../index.js";
  */
 export interface Profile {
     id: string;
-    /** Canonical email identifier from Profile.email (always present). */
-    email: string;
+    /** Email address, or null for a phone-only contact. */
+    email: string | null;
     /** The contact's phone number in international format, like +37255512345. A number whose country isn't known stays as it was typed. Two contacts can share a number, and it doesn't identify a contact. */
     phone: string | null;
     /** Canonical customer language preference from Profile.language. */
@@ -91,8 +91,8 @@ export namespace Profile {
     export interface DeliverySuppression {
         suppressed: boolean;
         reason: DeliverySuppression.Reason | null;
-        /** Canonical Profile/email this state applies to. */
-        email: string;
+        /** Email subject to suppression, if present. */
+        email: string | null;
         /** ISO timestamp of when the active suppression started. */
         suppressedAt: string | null;
         /** Latest SES bounce reason/diagnostic text explaining the active delivery suppression, when available. */

@@ -43,7 +43,7 @@ export namespace GetPrivacyRequestsResponse {
      */
     export interface Subject {
         profileId: string;
-        email: string;
+        email: string | null;
     }
 
     /** no_data_held when a completed access request found no data about the person; null otherwise. */

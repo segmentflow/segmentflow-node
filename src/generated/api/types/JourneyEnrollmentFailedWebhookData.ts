@@ -22,7 +22,7 @@ export namespace JourneyEnrollmentFailedWebhookData {
 
     export interface Profile {
         id: string;
-        email: string;
+        email: string | null;
     }
 
     /** What enrolled the Profile: `api` (the trigger endpoint), `event` (an event entry), `segment` (joining a Segment) or `historical` (past orders when the Journey started). */

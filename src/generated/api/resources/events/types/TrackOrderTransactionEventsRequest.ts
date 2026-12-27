@@ -53,7 +53,9 @@ export namespace TrackOrderTransactionEventsRequest {
         export interface Customer {
             /** Customer email. Resolves the Profile, or creates one when no Profile matches. */
             email?: string | undefined;
-            /** Your customer ID, scoped to the authenticated Organization. Resolves an existing Profile; a new Profile needs an email. */
+            /** The customer's phone. Include its country code when no email is supplied. An order can fill a missing phone number. */
+            phone?: string | undefined;
+            /** Your customer ID, scoped to the authenticated Organization. Resolves an existing Profile; a new Profile needs an email or international phone. */
             externalCustomerId?: string | undefined;
             /** Email marketing consent the customer gave with this order. `subscribed` never re-subscribes someone who unsubscribed; `unsubscribed` stops marketing email unless the Profile subscribed again after the order. */
             marketingConsent?: Customer.MarketingConsent | undefined;
@@ -120,7 +122,9 @@ export namespace TrackOrderTransactionEventsRequest {
         export interface Customer {
             /** Customer email. Resolves the Profile, or creates one when no Profile matches. */
             email?: string | undefined;
-            /** Your customer ID, scoped to the authenticated Organization. Resolves an existing Profile; a new Profile needs an email. */
+            /** The customer's phone. Include its country code when no email is supplied. An order can fill a missing phone number. */
+            phone?: string | undefined;
+            /** Your customer ID, scoped to the authenticated Organization. Resolves an existing Profile; a new Profile needs an email or international phone. */
             externalCustomerId?: string | undefined;
             /** Email marketing consent the customer gave with this order. `subscribed` never re-subscribes someone who unsubscribed; `unsubscribed` stops marketing email unless the Profile subscribed again after the order. */
             marketingConsent?: Customer.MarketingConsent | undefined;

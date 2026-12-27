@@ -218,7 +218,7 @@ export class ProfilesClient {
     }
 
     /**
-     * Push one of your app's users into Segmentflow, for example when they sign up. Segmentflow creates their Profile, or updates it when the email address or externalCustomerId is already known, so pushing the same person again never makes a duplicate. By default it subscribes them to your Newsletter subscription group, so your newsletters and Broadcasts reach them; a person who unsubscribed stays unsubscribed. With `segment`, it adds them to that static Segment, creating it the first time, and starts its Journeys. An API Key made for an AI assistant must set `startJourneys` to false; otherwise it gets 403 AI_ASSISTANT_KEY_CANNOT_SEND. Sending the same request again is safe.
+     * Push one of your app's users into Segmentflow, for example when they sign up. Segmentflow creates their Profile, or updates it when the email address or externalCustomerId is already known, so pushing the same person again never makes a duplicate. Send email, international phone or both. A number alone never selects an existing Profile. Include a stable externalCustomerId for retries. With email it defaults to subscribing them to your Newsletter subscription group, so your newsletters and Broadcasts reach them; a person who unsubscribed stays unsubscribed. With `segment`, it adds them to that static Segment, creating it the first time, and starts its Journeys. An API Key made for an AI assistant must set `startJourneys` to false; otherwise it gets 403 AI_ASSISTANT_KEY_CANNOT_SEND. Repeating a phone-only request without a linked customer ID returns a conflict.
      *
      * @param {Segmentflow.UpsertProfilesRequest} request
      * @param {ProfilesClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -234,19 +234,17 @@ export class ProfilesClient {
      * @throws {@link errors.SegmentflowTimeoutError}
      *
      * @example
-     *     await client.profiles.upsert({
-     *         email: "email"
-     *     })
+     *     await client.profiles.upsert()
      */
     public upsert(
-        request: Segmentflow.UpsertProfilesRequest,
+        request: Segmentflow.UpsertProfilesRequest = {},
         requestOptions?: ProfilesClient.RequestOptions,
     ): core.HttpResponsePromise<Segmentflow.UpsertProfilesResponse> {
         return core.HttpResponsePromise.fromPromise(this.__upsert(request, requestOptions));
     }
 
     private async __upsert(
-        request: Segmentflow.UpsertProfilesRequest,
+        request: Segmentflow.UpsertProfilesRequest = {},
         requestOptions?: ProfilesClient.RequestOptions,
     ): Promise<core.WithRawResponse<Segmentflow.UpsertProfilesResponse>> {
         const _authRequest: core.AuthRequest = await this._options.authProvider.getAuthRequest();
@@ -338,9 +336,7 @@ export class ProfilesClient {
      *
      * @example
      *     await client.profiles.batchUpsert({
-     *         profiles: [{
-     *                 email: "email"
-     *             }]
+     *         profiles: [{}]
      *     })
      */
     public batchUpsert(
@@ -634,7 +630,7 @@ export class ProfilesClient {
     }
 
     /**
-     * Set a Profile's language (BCP-47) and/or country (ISO 3166-1 alpha-2). Each value is saved as a manual edit, which later imports and integration syncs don't overwrite, and updates the Profile's `language` / `country`. Values can be changed but not cleared. Returns the updated Profile.
+     * Add a first email address to a phone-only Profile, or set a Profile's phone, language (BCP-47) or country (ISO 3166-1 alpha-2). Changing a phone number does not change marketing permissions. Manual language and country edits take priority over imports and syncs. Values can be changed but not cleared. Returns the updated Profile.
      *
      * @param {Segmentflow.UpdateProfilesRequest} request
      * @param {ProfilesClient.RequestOptions} requestOptions - Request-specific configuration.
@@ -643,6 +639,7 @@ export class ProfilesClient {
      * @throws {@link Segmentflow.UnauthorizedError}
      * @throws {@link Segmentflow.ForbiddenError}
      * @throws {@link Segmentflow.NotFoundError}
+     * @throws {@link Segmentflow.ConflictError}
      * @throws {@link Segmentflow.TooManyRequestsError}
      * @throws {@link Segmentflow.InternalServerError}
      * @throws {@link errors.SegmentflowError}
@@ -716,6 +713,8 @@ export class ProfilesClient {
                         _response.error.body as Segmentflow.ErrorResponse,
                         _response.rawResponse,
                     );
+                case 409:
+                    throw new Segmentflow.ConflictError(_response.error.body as unknown, _response.rawResponse);
                 case 429:
                     throw new Segmentflow.TooManyRequestsError(_response.error.body as unknown, _response.rawResponse);
                 case 500:

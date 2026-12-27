@@ -563,6 +563,18 @@ const calls: Call[] = [
     body: order,
   },
   {
+    name: "events.trackOrderTransaction with a phone-only customer",
+    run: (client) =>
+      client.events.trackOrderTransaction({
+        ...order,
+        lineItems: [...order.lineItems],
+        customer: { phone: "+37255512345" },
+      }),
+    method: "POST",
+    path: "/events/order-transactions",
+    body: { ...order, customer: { phone: "+37255512345" } },
+  },
+  {
     name: "events.trackOrderTransaction with a refund",
     run: (client) => client.events.trackOrderTransaction(refund),
     method: "POST",

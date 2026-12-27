@@ -2,13 +2,13 @@
 
 /**
  * @example
- *     {
- *         email: "email"
- *     }
+ *     {}
  */
 export interface UpsertProfilesRequest {
     /** The person's email address. Pushing the same address again updates the same Profile. */
-    email: string;
+    email?: string;
+    /** A phone number, preferably with its country code, like +37255512345. Replaces the stored number when supplied. Omit to keep it. This does not grant permission to send texts. */
+    phone?: string;
     /** The person's first name. Left out or blank, the stored name stays. */
     firstName?: string;
     /** The person's last name. Left out or blank, the stored name stays. */
@@ -17,7 +17,7 @@ export interface UpsertProfilesRequest {
     externalCustomerId?: string;
     /** The key of a static Segment (a list) to add the person to, such as `trial-users`. Segmentflow creates the list the first time you name it. A key that names a rule-based Segment is refused with 400. */
     segment?: string;
-    /** Subscribe the person to your Newsletter subscription group, so your newsletters and Broadcasts reach them. Defaults to true. A person who unsubscribed stays unsubscribed. Set false to record no subscription. */
+    /** Subscribe the person to your Newsletter subscription group, so your newsletters and Broadcasts reach them. Defaults to true with email. Omit or set false without email. A person who unsubscribed stays unsubscribed. Set false to record no subscription. */
     subscribed?: boolean;
     /** Whether being added to the Segment starts its Journeys. Defaults to true. Set false when you backfill existing users. */
     startJourneys?: boolean;

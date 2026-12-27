@@ -37,13 +37,13 @@ export namespace BatchTrackOrderTransactionsEventsResponseResultsItem {
     export interface Rejected {
         status: "rejected";
         index: number;
-        /** profile_not_found: no Profile matches and there is no email to create one. profile_erased: the Profile was erased. identity_conflict: the email and customer ID belong to different Profiles, or the order belongs to another Profile. order_not_found: a refund without a customer references an order that isn't stored. */
+        /** profile_not_found: no Profile matches and there is no email or phone to create one. profile_erased: the Profile was erased. identity_conflict: the email and customer ID belong to different Profiles, or the order belongs to another Profile. order_not_found: a refund without a customer references an order that isn't stored. */
         code: BatchTrackOrderTransactionsEventsResponseResultsItemRejected.Code;
         message: string;
     }
 
     export namespace BatchTrackOrderTransactionsEventsResponseResultsItemRejected {
-        /** profile_not_found: no Profile matches and there is no email to create one. profile_erased: the Profile was erased. identity_conflict: the email and customer ID belong to different Profiles, or the order belongs to another Profile. order_not_found: a refund without a customer references an order that isn't stored. */
+        /** profile_not_found: no Profile matches and there is no email or phone to create one. profile_erased: the Profile was erased. identity_conflict: the email and customer ID belong to different Profiles, or the order belongs to another Profile. order_not_found: a refund without a customer references an order that isn't stored. */
         export const Code = {
             ProfileNotFound: "profile_not_found",
             ProfileErased: "profile_erased",

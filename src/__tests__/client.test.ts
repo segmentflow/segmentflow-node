@@ -355,6 +355,43 @@ describe("profiles.upsert and profiles.batchUpsert", () => {
     segment: { id: "seg-1", key: "trial-users", created: true, added: true },
   };
 
+  it("keeps email absent on a phone-only push and supports mixed batches", async () => {
+    const phoneOnly = { phone: "+37255512345", externalCustomerId: "user_42" };
+    const profiles = [
+      phoneOnly,
+      { email: "ada@example.com" },
+      { email: "pat@example.com", phone: "+37255512346", subscribed: false },
+    ];
+    const saved = { ...upserted, subscriptionStatus: "not_subscribed", segment: null };
+    const fetchMock = createFetchMock(
+      jsonResponse(200, saved),
+      jsonResponse(200, {
+        results: profiles.map((_, index) => ({ ...saved, index, status: "upserted" })),
+        summary: { upserted: 3, rejected: 0 },
+      }),
+    );
+    const client = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    expect((await client.profiles.upsert(phoneOnly)).subscriptionStatus).toBe("not_subscribed");
+    expect(requestAt(fetchMock, 0).body).toEqual(phoneOnly);
+    expect((await client.profiles.batchUpsert({ profiles })).summary.upserted).toBe(3);
+    expect(requestAt(fetchMock, 1).body).toEqual({ profiles });
+  });
+
+  it("reads null email and adds the first address by Profile ID", async () => {
+    const phone = "+37255512345";
+    const email = "ada@example.com";
+    const fetchMock = createFetchMock(
+      jsonResponse(200, { id: PROFILE_ID, phone, email: null }),
+      jsonResponse(200, { id: PROFILE_ID, phone, email }),
+    );
+    const { profiles } = new SegmentflowClient({ apiKey: "sf_test_key", fetch: fetchMock });
+    const saved = await profiles.get({ profileId: PROFILE_ID });
+    expect(saved.email).toBeNull();
+    expect(saved.phone).toBe(phone);
+    await profiles.update({ profileId: saved.id, email });
+    expect(requestAt(fetchMock, 1)).toMatchObject({ method: "PATCH", body: { email } });
+  });
+
   it("pushes one of your app's users with the API key", async () => {
     const fetchMock = createFetchMock(jsonResponse(200, upserted));
     const client = new SegmentflowClient({

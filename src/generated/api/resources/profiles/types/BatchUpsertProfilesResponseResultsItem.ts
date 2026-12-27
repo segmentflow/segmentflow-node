@@ -47,13 +47,13 @@ export namespace BatchUpsertProfilesResponseResultsItem {
     export interface Rejected {
         status: "rejected";
         index: number;
-        /** profile_erased: the email address was erased from Segmentflow and can't be added again. identity_conflict: the email and externalCustomerId belong to different Profiles. segment_not_static: the segment key names a rule-based Segment. */
+        /** profile_erased: the identifier is blocked by an erasure. identity_conflict: the identifiers disagree or the phone number alone cannot safely identify an existing Profile. segment_not_static: the segment key names a rule-based Segment. */
         code: BatchUpsertProfilesResponseResultsItemRejected.Code;
         message: string;
     }
 
     export namespace BatchUpsertProfilesResponseResultsItemRejected {
-        /** profile_erased: the email address was erased from Segmentflow and can't be added again. identity_conflict: the email and externalCustomerId belong to different Profiles. segment_not_static: the segment key names a rule-based Segment. */
+        /** profile_erased: the identifier is blocked by an erasure. identity_conflict: the identifiers disagree or the phone number alone cannot safely identify an existing Profile. segment_not_static: the segment key names a rule-based Segment. */
         export const Code = {
             ProfileErased: "profile_erased",
             IdentityConflict: "identity_conflict",

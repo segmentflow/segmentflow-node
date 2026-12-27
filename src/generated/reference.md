@@ -140,7 +140,7 @@ await client.profiles.batchDelete({
 <dl>
 <dd>
 
-Push one of your app's users into Segmentflow, for example when they sign up. Segmentflow creates their Profile, or updates it when the email address or externalCustomerId is already known, so pushing the same person again never makes a duplicate. By default it subscribes them to your Newsletter subscription group, so your newsletters and Broadcasts reach them; a person who unsubscribed stays unsubscribed. With `segment`, it adds them to that static Segment, creating it the first time, and starts its Journeys. An API Key made for an AI assistant must set `startJourneys` to false; otherwise it gets 403 AI_ASSISTANT_KEY_CANNOT_SEND. Sending the same request again is safe.
+Push one of your app's users into Segmentflow, for example when they sign up. Segmentflow creates their Profile, or updates it when the email address or externalCustomerId is already known, so pushing the same person again never makes a duplicate. Send email, international phone or both. A number alone never selects an existing Profile. Include a stable externalCustomerId for retries. With email it defaults to subscribing them to your Newsletter subscription group, so your newsletters and Broadcasts reach them; a person who unsubscribed stays unsubscribed. With `segment`, it adds them to that static Segment, creating it the first time, and starts its Journeys. An API Key made for an AI assistant must set `startJourneys` to false; otherwise it gets 403 AI_ASSISTANT_KEY_CANNOT_SEND. Repeating a phone-only request without a linked customer ID returns a conflict.
 </dd>
 </dl>
 </dd>
@@ -155,9 +155,7 @@ Push one of your app's users into Segmentflow, for example when they sign up. Se
 <dd>
 
 ```typescript
-await client.profiles.upsert({
-    email: "email"
-});
+await client.profiles.upsert();
 
 ```
 </dd>
@@ -221,9 +219,7 @@ Push up to 100 of your app's users at once, for example to add the users you alr
 
 ```typescript
 await client.profiles.batchUpsert({
-    profiles: [{
-            email: "email"
-        }]
+    profiles: [{}]
 });
 
 ```
@@ -402,7 +398,7 @@ await client.profiles.delete({
 <dl>
 <dd>
 
-Set a Profile's language (BCP-47) and/or country (ISO 3166-1 alpha-2). Each value is saved as a manual edit, which later imports and integration syncs don't overwrite, and updates the Profile's `language` / `country`. Values can be changed but not cleared. Returns the updated Profile.
+Add a first email address to a phone-only Profile, or set a Profile's phone, language (BCP-47) or country (ISO 3166-1 alpha-2). Changing a phone number does not change marketing permissions. Manual language and country edits take priority over imports and syncs. Values can be changed but not cleared. Returns the updated Profile.
 </dd>
 </dl>
 </dd>
